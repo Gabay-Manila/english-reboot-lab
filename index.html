@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>英語やり直し活字堂 / English Reboot Lab — 120 Questions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Spectral:ital,wght@0,500;0,600;1,500&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#15130E;
+    --ink-panel:#1D1A13;
+    --ink-panel-2:#242017;
+    --hairline:#3B3527;
+    --brass:#C9A24B;
+    --brass-bright:#E6C578;
+    --brass-dim:#8A7239;
+    --text:#EDE7D6;
+    --text-mute:#A69B84;
+    --good:#8AA37B;
+    --good-bg:#242C20;
+    --bad:#BE6A50;
+    --bad-bg:#2E2119;
+    --shadow: 0 8px 24px rgba(0,0,0,.45);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(1200px 800px at 15% -10%, rgba(201,162,75,.07), transparent 60%),
+      radial-gradient(900px 700px at 110% 10%, rgba(201,162,75,.05), transparent 60%),
+      var(--ink);
+    color:var(--text);
+    font-family:'Zen Kaku Gothic New', sans-serif;
+    min-height:100vh;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .en{ font-family:'Spectral', serif; }
+  .jp-display{ font-family:'Shippori Mincho', serif; }
+
+  #app{ max-width:640px; margin:0 auto; min-height:100vh; display:flex; flex-direction:column; padding-bottom:24px; }
+
+  /* ---------- Header ---------- */
+  header.topbar{
+    display:flex; align-items:center; justify-content:space-between; gap:8px;
+    padding:16px 20px 14px;
+    border-bottom:1px solid var(--hairline);
+  }
+  .brand{ display:flex; align-items:baseline; gap:10px; min-width:0; }
+  .brand .mark{ color:var(--brass); font-size:20px; letter-spacing:.14em; flex-shrink:0; }
+  .brand .name{ font-family:'Shippori Mincho', serif; font-size:16px; letter-spacing:.03em; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .brand .sub{ font-size:9px; color:var(--text-mute); letter-spacing:.14em; white-space:nowrap; }
+  .header-actions{ display:flex; align-items:center; gap:6px; flex-shrink:0; }
+
+  .lang-toggle{
+    display:flex; border:1px solid var(--hairline); border-radius:20px; overflow:hidden; flex-shrink:0;
+  }
+  .lang-toggle button{
+    background:none; border:none; color:var(--text-mute);
+    font-family:'Zen Kaku Gothic New',sans-serif; font-size:11px; letter-spacing:.05em; font-weight:700;
+    padding:6px 12px; cursor:pointer;
+  }
+  .lang-toggle button.active{ background:var(--brass); color:#1A160E; }
+
+  .icon-btn{
+    background:none;border:1px solid var(--hairline); color:var(--brass);
+    font-size:14px; width:32px; height:32px; border-radius:50%; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; flex-shrink:0;
+  }
+  .icon-btn:hover{ border-color:var(--brass-dim); }
+  .back-btn{
+    background:none;border:1px solid var(--hairline); color:var(--brass);
+    font-family:'Zen Kaku Gothic New',sans-serif; font-size:12px; letter-spacing:.05em;
+    padding:7px 12px; border-radius:3px; cursor:pointer; flex-shrink:0;
+  }
+  .back-btn:hover{ border-color:var(--brass-dim); }
+
+  /* ---------- Screens ---------- */
+  .screen{ flex:1; display:none; flex-direction:column; padding:22px 20px 8px; animation:fadeIn .28s ease; }
+  .screen.active{ display:flex; }
+  @keyframes fadeIn{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);} }
+
+  /* ---------- Home ---------- */
+  .hero{ margin-bottom:22px; }
+  .hero .eyebrow{ color:var(--brass); font-size:11px; letter-spacing:.22em; margin-bottom:6px; }
+  .hero h1{ font-family:'Shippori Mincho', serif; font-size:24px; margin:0 0 8px; line-height:1.4; }
+  .hero p{ color:var(--text-mute); font-size:13px; line-height:1.8; margin:0; }
+
+  .weak-cta{
+    display:flex; align-items:center; justify-content:space-between;
+    background:linear-gradient(135deg, #2A2115, #241B10);
+    border:1px solid var(--brass-dim);
+    border-radius:6px; padding:14px 16px; margin-bottom:22px; cursor:pointer;
+  }
+  .weak-cta:hover{ border-color:var(--brass); }
+  .weak-cta .wl-title{ font-size:14px; color:var(--brass-bright); font-weight:700; }
+  .weak-cta .wl-sub{ font-size:11px; color:var(--text-mute); margin-top:3px; }
+  .weak-cta .wl-count{ font-family:'Spectral',serif; font-size:26px; color:var(--brass); }
+
+  .unit-list{ display:flex; flex-direction:column; gap:10px; }
+  .unit-row{
+    display:flex; align-items:center; gap:14px;
+    background:var(--ink-panel);
+    border:1px solid var(--hairline);
+    border-radius:6px; padding:13px 14px; cursor:pointer;
+    transition:border-color .15s, transform .15s;
+  }
+  .unit-row:hover{ border-color:var(--brass-dim); transform:translateX(2px); }
+  .unit-seal{
+    width:42px; height:42px; border-radius:50%;
+    border:1.5px solid var(--brass-dim);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Spectral',serif; font-size:15px; color:var(--brass);
+    flex-shrink:0; position:relative;
+  }
+  .unit-seal.mastered{ border-color:var(--brass); background:rgba(201,162,75,.12); color:var(--brass-bright); }
+  .unit-body{ flex:1; min-width:0; }
+  .unit-theme{ font-size:14px; font-weight:700; color:var(--text); }
+  .unit-desc{ font-size:11px; color:var(--text-mute); margin-top:2px; line-height:1.5; }
+  .unit-track{ height:3px; background:var(--hairline); border-radius:2px; margin-top:8px; overflow:hidden; }
+  .unit-fill{ height:100%; background:var(--brass); border-radius:2px; transition:width .3s; }
+  .unit-count{ font-family:'Spectral',serif; font-size:12px; color:var(--text-mute); white-space:nowrap; }
+
+  /* ---------- Lesson header (progress dots) ---------- */
+  .lesson-progress{ display:flex; gap:5px; margin-bottom:22px; flex-wrap:wrap; }
+  .dot{ width:100%; max-width:22px; flex:1; height:5px; border-radius:3px; background:var(--hairline); }
+  .dot.done{ background:var(--brass-dim); }
+  .dot.now{ background:var(--brass); }
+  .dot.wrong{ background:var(--bad); }
+
+  .step-label{ color:var(--brass); font-size:11px; letter-spacing:.2em; margin-bottom:10px; }
+  .q-unit-tag{ color:var(--text-mute); font-size:11px; margin-bottom:2px; }
+
+  /* ---------- Step 1: Listening ---------- */
+  .listen-stage{
+    flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:26px; padding:30px 0 10px;
+  }
+  .speaker-btn{
+    width:104px; height:104px; border-radius:50%;
+    border:1.5px solid var(--brass);
+    background:radial-gradient(circle at 35% 30%, #2A2314, #1B1710);
+    color:var(--brass-bright); font-size:34px;
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer; position:relative;
+  }
+  .speaker-btn.playing{ animation:pulse 1.1s ease-in-out infinite; }
+  @keyframes pulse{ 0%{box-shadow:0 0 0 0 rgba(201,162,75,.35);} 70%{box-shadow:0 0 0 18px rgba(201,162,75,0);} 100%{box-shadow:0 0 0 0 rgba(201,162,75,0);} }
+  .listen-hint{ color:var(--text-mute); font-size:12px; text-align:center; letter-spacing:.03em; }
+  .listen-count{ font-size:11px; color:var(--brass-dim); }
+
+  /* ---------- Buttons general ---------- */
+  .primary-btn{
+    background:var(--brass); color:#1A160E; border:none; font-weight:700;
+    font-family:'Zen Kaku Gothic New',sans-serif; font-size:14px; letter-spacing:.03em;
+    padding:13px 22px; border-radius:5px; cursor:pointer; width:100%;
+  }
+  .primary-btn:disabled{ background:var(--hairline); color:var(--text-mute); cursor:not-allowed; }
+  .primary-btn:not(:disabled):hover{ background:var(--brass-bright); }
+  .ghost-btn{
+    background:none; border:1px solid var(--hairline); color:var(--text-mute);
+    font-family:'Zen Kaku Gothic New',sans-serif; font-size:13px; padding:11px 18px;
+    border-radius:5px; cursor:pointer; width:100%;
+  }
+  .ghost-btn:hover{ border-color:var(--brass-dim); color:var(--brass); }
+
+  /* ---------- Step 2: choices ---------- */
+  .choice-list{ display:flex; flex-direction:column; gap:10px; margin-bottom:18px; }
+  .choice{
+    background:var(--ink-panel); border:1px solid var(--hairline); border-radius:6px;
+    padding:14px 16px; font-size:14px; cursor:pointer; line-height:1.6;
+  }
+  .choice:hover{ border-color:var(--brass-dim); }
+  .choice.correct{ border-color:var(--good); background:var(--good-bg); color:var(--good); }
+  .choice.wrong{ border-color:var(--bad); background:var(--bad-bg); color:var(--bad); }
+  .choice.disabled{ pointer-events:none; opacity:.55; }
+
+  /* ---------- Step 3: chunk reorder (movable type) ---------- */
+  .assembly-line{
+    min-height:66px; border:1px dashed var(--hairline); border-radius:6px;
+    display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:12px;
+    margin-bottom:18px; background:rgba(0,0,0,.15);
+  }
+  .assembly-line.filled{ border-style:solid; border-color:var(--brass-dim); }
+  .assembly-placeholder{ color:var(--text-mute); font-size:12px; letter-spacing:.05em; }
+  .type-block{
+    font-family:'Spectral',serif; font-size:14px;
+    background:linear-gradient(180deg,#2C2718,#211D12);
+    border:1px solid var(--brass-dim); color:var(--brass-bright);
+    padding:9px 13px; border-radius:3px; cursor:pointer; user-select:none;
+    box-shadow: inset 0 0 0 1px rgba(230,197,120,.06);
+  }
+  .type-block:hover{ border-color:var(--brass); }
+  .type-block.placed{ opacity:.3; cursor:default; }
+  .type-block.used-slot{
+    background:linear-gradient(180deg,#332B17,#251F10);
+    border-color:var(--brass); color:var(--text);
+  }
+  .type-pool{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:20px; }
+  .assembly-caption{ font-size:11px; color:var(--text-mute); margin:-10px 0 16px; letter-spacing:.03em; }
+
+  /* ---------- Step 4: reveal / shadow ---------- */
+  .reveal-card{
+    background:var(--ink-panel); border:1px solid var(--hairline); border-radius:8px;
+    padding:22px 20px; margin-bottom:16px;
+  }
+  .reveal-en{ font-family:'Spectral',serif; font-size:20px; line-height:1.6; color:var(--brass-bright); margin-bottom:10px; }
+  .reveal-ja{ font-size:13px; color:var(--text-mute); margin-bottom:14px; }
+  .reveal-tip{
+    border-top:1px solid var(--hairline); padding-top:12px; font-size:12.5px; line-height:1.8; color:var(--text);
+  }
+  .reveal-tip b{ color:var(--brass); }
+  .replay-row{ display:flex; gap:10px; margin-bottom:8px; }
+  .replay-row .speaker-mini{
+    width:44px; height:44px; border-radius:50%; border:1px solid var(--brass-dim);
+    background:var(--ink-panel-2); color:var(--brass); font-size:16px; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center; cursor:pointer;
+  }
+
+  /* ---------- Unit complete ---------- */
+  .complete-wrap{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:6px; }
+  .complete-seal{
+    width:90px; height:90px; border-radius:50%; border:2px solid var(--brass);
+    display:flex; align-items:center; justify-content:center; font-family:'Shippori Mincho',serif;
+    font-size:15px; color:var(--brass-bright); margin-bottom:18px;
+    box-shadow:0 0 0 5px rgba(201,162,75,.08);
+  }
+  .complete-title{ font-family:'Shippori Mincho',serif; font-size:20px; margin-bottom:6px; }
+  .complete-score{ font-family:'Spectral',serif; font-size:36px; color:var(--brass); margin:10px 0 4px; }
+  .complete-meta{ font-size:12px; color:var(--text-mute); margin-bottom:26px; }
+  .complete-actions{ display:flex; flex-direction:column; gap:10px; width:100%; max-width:280px; }
+
+  footer.credit{ text-align:center; font-size:10px; color:var(--text-mute); opacity:.6; padding:18px 0 4px; letter-spacing:.05em; }
+
+  /* ---------- Settings modal ---------- */
+  .modal-overlay{
+    position:fixed; inset:0; background:rgba(10,9,6,.7); z-index:50;
+    display:none; align-items:flex-end; justify-content:center;
+  }
+  .modal-overlay.open{ display:flex; }
+  .modal-sheet{
+    width:100%; max-width:640px; background:var(--ink-panel);
+    border-top:1px solid var(--brass-dim); border-radius:14px 14px 0 0;
+    padding:22px 22px 28px; animation:slideUp .25s ease;
+  }
+  @keyframes slideUp{ from{transform:translateY(24px); opacity:0;} to{transform:translateY(0); opacity:1;} }
+  .modal-title{ font-family:'Shippori Mincho',serif; font-size:17px; margin-bottom:18px; display:flex; justify-content:space-between; align-items:center; }
+  .modal-title .close-x{ cursor:pointer; color:var(--text-mute); font-size:18px; }
+  .setting-row{ margin-bottom:20px; }
+  .setting-label{ font-size:12px; color:var(--text-mute); margin-bottom:8px; display:flex; justify-content:space-between; }
+  .setting-label span.val{ color:var(--brass); font-family:'Spectral',serif; }
+  input[type=range]{
+    -webkit-appearance:none; width:100%; height:4px; border-radius:2px; background:var(--hairline); outline:none;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none; width:18px; height:18px; border-radius:50%; background:var(--brass);
+    cursor:pointer; border:2px solid var(--ink);
+  }
+  select.voice-select{
+    width:100%; background:var(--ink-panel-2); color:var(--text); border:1px solid var(--hairline);
+    border-radius:5px; padding:10px 12px; font-size:13px; font-family:'Zen Kaku Gothic New',sans-serif;
+  }
+  .speed-presets{ display:flex; gap:8px; margin-top:10px; }
+  .speed-presets button{
+    flex:1; background:var(--ink-panel-2); border:1px solid var(--hairline); color:var(--text-mute);
+    border-radius:5px; padding:8px 4px; font-size:11px; cursor:pointer;
+  }
+  .speed-presets button.active{ border-color:var(--brass); color:var(--brass-bright); }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="mark">活</span>
+      <div style="min-width:0;">
+        <div class="name" id="brandName">英語やり直し活字堂</div>
+        <div class="sub" id="brandSub">MIDDLE SCHOOL ENGLISH · 120Q</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <div class="lang-toggle">
+        <button id="langJaBtn" class="active">JP</button>
+        <button id="langTlBtn">TL</button>
+      </div>
+      <button class="icon-btn" id="settingsBtn" title="Voice settings">⚙</button>
+      <button class="back-btn" id="headerBackBtn" style="display:none;"></button>
+    </div>
+  </header>
+
+  <!-- HOME -->
+  <section class="screen active" id="screen-home">
+    <div class="hero">
+      <div class="eyebrow" id="heroEyebrow">NATIVE-REAL · 5-STEP METHOD</div>
+      <h1 id="heroTitle">中学英語を、<br>体に染み込ませる。</h1>
+      <p id="heroDesc">聞く → 選ぶ → 並べる → 声に出す。1ユニット12問、約3〜5分。全10ユニット・120問で中学英語の型を総復習します。</p>
+    </div>
+
+    <div class="weak-cta" id="weakCta" style="display:none;">
+      <div>
+        <div class="wl-title" id="weakTitle">弱点克服モード</div>
+        <div class="wl-sub" id="weakSub">間違えた問題だけをまとめて解き直す</div>
+      </div>
+      <div class="wl-count" id="weakCount">0</div>
+    </div>
+
+    <div class="unit-list" id="unitList"></div>
+
+    <footer class="credit">EdTech Nihongo family · Yoshida EdTech Works</footer>
+  </section>
+
+  <!-- LESSON -->
+  <section class="screen" id="screen-lesson">
+    <div class="q-unit-tag" id="lessonUnitTag"></div>
+    <div class="lesson-progress" id="progressDots"></div>
+
+    <!-- STEP 1 -->
+    <div id="step1" class="step-pane">
+      <div class="step-label" id="step1Label">STEP 1 — 音声を聞く</div>
+      <div class="listen-stage">
+        <button class="speaker-btn" id="playBtn">▶</button>
+        <div class="listen-hint" id="listenHint">テキストを見ずに、まず耳で聞いてみましょう。<br>ネイティブの自然なスピードとリンキングに集中して。</div>
+        <div class="listen-count" id="listenCount"></div>
+      </div>
+      <button class="primary-btn" id="toStep2Btn" disabled></button>
+    </div>
+
+    <!-- STEP 2 -->
+    <div id="step2" class="step-pane" style="display:none;">
+      <div class="step-label" id="step2Label">STEP 2 — 意味を選ぶ（3択）</div>
+      <div class="choice-list" id="choiceList"></div>
+    </div>
+
+    <!-- STEP 3 -->
+    <div id="step3" class="step-pane" style="display:none;">
+      <div class="step-label" id="step3Label">STEP 3 — 語順を組み立てる</div>
+      <div class="assembly-line" id="assemblyLine"></div>
+      <div class="assembly-caption" id="assemblyCaption"></div>
+      <div class="type-pool" id="typePool"></div>
+      <button class="ghost-btn" id="resetChunksBtn"></button>
+    </div>
+
+    <!-- STEP 4 -->
+    <div id="step4" class="step-pane" style="display:none;">
+      <div class="step-label" id="step4Label">STEP 4 — 音読・シャドーイング</div>
+      <div class="reveal-card">
+        <div class="replay-row">
+          <button class="speaker-mini" id="replayBtn">▶</button>
+        </div>
+        <div class="reveal-en en" id="revealEn"></div>
+        <div class="reveal-ja" id="revealJa"></div>
+        <div class="reveal-tip" id="revealTip"></div>
+      </div>
+      <button class="primary-btn" id="nextQBtn"></button>
+    </div>
+  </section>
+
+  <!-- UNIT COMPLETE -->
+  <section class="screen" id="screen-complete">
+    <div class="complete-wrap">
+      <div class="complete-seal" id="completeSealText">済</div>
+      <div class="complete-title" id="completeUnitName"></div>
+      <div class="complete-score" id="completeScore"></div>
+      <div class="complete-meta" id="completeMeta"></div>
+      <div class="complete-actions">
+        <button class="primary-btn" id="retryWrongBtn" style="display:none;"></button>
+        <button class="ghost-btn" id="toHomeBtn"></button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- SETTINGS MODAL -->
+<div class="modal-overlay" id="settingsOverlay">
+  <div class="modal-sheet">
+    <div class="modal-title"><span id="settingsTitle">音声設定 / Voice Settings</span><span class="close-x" id="closeSettings">✕</span></div>
+    <div class="setting-row">
+      <div class="setting-label"><span id="speedLabel">読み上げ速度 / Speed</span><span class="val" id="speedVal">0.95x</span></div>
+      <input type="range" id="speedRange" min="0.5" max="1.3" step="0.05" value="0.95">
+      <div class="speed-presets">
+        <button data-speed="0.7" id="spdSlow"></button>
+        <button data-speed="0.95" id="spdNormal" class="active"></button>
+        <button data-speed="1.15" id="spdFast"></button>
+      </div>
+    </div>
+    <div class="setting-row">
+      <div class="setting-label" id="voiceLabel">音声 / Voice</div>
+      <select class="voice-select" id="voiceSelect"></select>
+    </div>
+    <button class="primary-btn" id="testVoiceBtn">▶ Test</button>
+  </div>
+</div>
+
+<script>
+/* ==================== DATA ==================== */
+const QUESTIONS = [{"id": "u01_q01", "unit": 1, "en": "Are you busy right now?", "correct": 0, "chunks": ["Are you", "busy", "right now?"], "ja_ja": "今忙しいですか？", "options_ja": ["今忙しいですか？", "昨日忙しかったですか？", "普段忙しいですか？"], "tip_ja": "相手の『現在の状態』を直接尋ねるときは be動詞(Are) でスタートします。", "ja_tl": "Busy ka ba ngayon?", "options_tl": ["Busy ka ba ngayon?", "Busy ka ba kahapon?", "Palagi ka bang busy?"], "tip_tl": "Kapag direktang tinatanong ang kasalukuyang kalagayan ng kausap, magsimula sa be-verb (Are)."}, {"id": "u01_q02", "unit": 1, "en": "Do you play video games?", "correct": 1, "chunks": ["Do you", "play", "video games?"], "ja_ja": "ゲームはしますか？（習慣）", "options_ja": ["今ゲームをしていますか？", "ゲームはしますか？", "ゲームをしたいですか？"], "tip_ja": "Do you...? は『普段〜する習慣があるか』を聞くときの基本形です。", "ja_tl": "Naglalaro ka ba ng video game? (gawi)", "options_tl": ["Naglalaro ka ba ng video game ngayon?", "Naglalaro ka ba ng video game? (gawi)", "Gusto mo bang maglaro ng video game?"], "tip_tl": "Ang 'Do you...?' ay ginagamit kapag tinatanong mo kung may nakasanayang gawi ang tao."}, {"id": "u01_q03", "unit": 1, "en": "She is a high school teacher.", "correct": 0, "chunks": ["She is", "a high school", "teacher."], "ja_ja": "彼女は高校の先生です。", "options_ja": ["彼女は高校の先生です。", "彼女は高校生です。", "彼女は英語の先生です。"], "tip_ja": "主語が She の場合、be動詞は is を使います。", "ja_tl": "Guro siya sa high school.", "options_tl": ["Guro siya sa high school.", "Estudyante siya sa high school.", "Guro siya ng English."], "tip_tl": "Kapag ang subject ay 'She', gamitin ang be-verb na 'is'."}, {"id": "u01_q04", "unit": 1, "en": "He doesn't like spicy food.", "correct": 1, "chunks": ["He doesn't", "like", "spicy food."], "ja_ja": "彼は辛い食べ物が好きではありません。", "options_ja": ["彼は辛い食べ物が好きです。", "彼は辛い食べ物が好きではありません。", "彼は辛い食べ物を食べません。"], "tip_ja": "三人称単数（He/She）の否定文は don't ではなく doesn't です。", "ja_tl": "Ayaw niya ng maanghang na pagkain.", "options_tl": ["Gusto niya ang maanghang na pagkain.", "Ayaw niya ng maanghang na pagkain.", "Hindi siya kumakain ng maanghang na pagkain."], "tip_tl": "Sa negatibong pangungusap na third-person singular (He/She), 'doesn't' ang ginagamit, hindi 'don't'."}, {"id": "u01_q05", "unit": 1, "en": "Where do you live?", "correct": 0, "chunks": ["Where", "do you", "live?"], "ja_ja": "どこに住んでいますか？", "options_ja": ["どこに住んでいますか？", "どこに行きますか？", "出身はどこですか？"], "tip_ja": "Where + do you + 動詞の原形？ で住まいや習慣の場所を聞きます。", "ja_tl": "Saan ka nakatira?", "options_tl": ["Saan ka nakatira?", "Saan ka pupunta?", "Taga-saan ka?"], "tip_tl": "Ang 'Where + do you + base form ng verb?' ay ginagamit para itanong ang lugar na tinitirhan o karaniwang pinupuntahan."}, {"id": "u01_q06", "unit": 1, "en": "Is he at home today?", "correct": 0, "chunks": ["Is he", "at home", "today?"], "ja_ja": "彼は今日、家にいますか？", "options_ja": ["彼は今日、家にいますか？", "彼は今日、家に帰りますか？", "彼は今日、忙しいですか？"], "tip_ja": "場所（at home）に『いる』という状態を表すので be動詞(Is) を使います。", "ja_tl": "Nasa bahay ba siya ngayon?", "options_tl": ["Nasa bahay ba siya ngayon?", "Uuwi ba siya ngayon?", "Busy ba siya ngayon?"], "tip_tl": "Kapag inilalarawan ang 'kalagayan' na nasa isang lugar (at home), gamitin ang be-verb (Is)."}, {"id": "u01_q07", "unit": 1, "en": "What do you usually do on weekends?", "correct": 0, "chunks": ["What", "do you", "usually do", "on weekends?"], "ja_ja": "週末はたいてい何をしていますか？", "options_ja": ["週末はたいてい何をしていますか？", "今週末は何をする予定ですか？", "先週末は何をしましたか？"], "tip_ja": "usually（普段は）が入ると『現在の習慣』を聞く文になります。", "ja_tl": "Ano ang karaniwan mong ginagawa tuwing weekend?", "options_tl": ["Ano ang karaniwan mong ginagawa tuwing weekend?", "Ano ang gagawin mo ngayong weekend?", "Ano ang ginawa mo noong nakaraang weekend?"], "tip_tl": "Kapag may salitang 'usually' (karaniwan), tinatanong ang kasalukuyang gawi (present habit)."}, {"id": "u01_q08", "unit": 1, "en": "My sister isn't very tall.", "correct": 1, "chunks": ["My sister", "isn't", "very tall."], "ja_ja": "私の妹（姉）はあまり背が高くありません。", "options_ja": ["私の妹はとても背が高いです。", "私の妹はあまり背が高くありません。", "私の妹は背が高くなりたくないです。"], "tip_ja": "is not の短縮形 isn't。『〜の状態ではない』を表します。", "ja_tl": "Hindi masyadong matangkad ang kapatid kong babae.", "options_tl": ["Napakatangkad ng kapatid kong babae.", "Hindi masyadong matangkad ang kapatid kong babae.", "Ayaw ng kapatid kong babae na tumangkad."], "tip_tl": "'isn't' ay maikling anyo ng 'is not'. Ipinapahayag nito ang 'wala sa kalagayang iyon'."}, {"id": "u01_q09", "unit": 1, "en": "Why are you so tired today?", "correct": 0, "chunks": ["Why", "are you", "so tired", "today?"], "ja_ja": "今日はなんでそんなに疲れているの？", "options_ja": ["今日はなんでそんなに疲れているの？", "今日はなんでそんなに忙しいの？", "今日はなんで遅刻したの？"], "tip_ja": "tired（疲れている）は状態を表す形容詞なので be動詞と一緒に使います。", "ja_tl": "Bakit ka ba pagod na pagod ngayon?", "options_tl": ["Bakit ka ba pagod na pagod ngayon?", "Bakit ka ba busy na busy ngayon?", "Bakit ka ba na-late ngayon?"], "tip_tl": "Ang 'tired' (pagod) ay adjective na naglalarawan ng kalagayan, kaya ginagamitan ito ng be-verb."}, {"id": "u01_q10", "unit": 1, "en": "They don't have a car.", "correct": 0, "chunks": ["They", "don't have", "a car."], "ja_ja": "彼らは車を持っていません。", "options_ja": ["彼らは車を持っていません。", "彼らは車を運転しません。", "彼らは車が欲しくありません。"], "tip_ja": "have は一般動詞なので、否定文には don't を使います。", "ja_tl": "Wala silang kotse.", "options_tl": ["Wala silang kotse.", "Hindi sila nagmamaneho ng kotse.", "Ayaw nilang bumili ng kotse."], "tip_tl": "Ang 'have' ay general verb, kaya sa negatibong pangungusap, gamitin ang 'don't'."}, {"id": "u01_q11", "unit": 1, "en": "I am not good at cooking.", "correct": 1, "chunks": ["I am not", "good at", "cooking."], "ja_ja": "私は料理が得意ではありません。", "options_ja": ["私は料理が好きではありません。", "私は料理が得意ではありません。", "私はあまり料理をしません。"], "tip_ja": "be good at ~ で『〜が得意だ』。否定文は am に not をつけます。", "ja_tl": "Hindi ako magaling magluto.", "options_tl": ["Hindi ako mahilig magluto.", "Hindi ako magaling magluto.", "Bihira akong magluto."], "tip_tl": "'be good at ~' ay nangangahulugang 'magaling sa ~'. Sa negatibo, ilagay ang 'not' pagkatapos ng 'am'."}, {"id": "u01_q12", "unit": 1, "en": "Does your father drive to work?", "correct": 1, "chunks": ["Does your father", "drive", "to work?"], "ja_ja": "お父さんは車で通勤していますか？", "options_ja": ["お父さんは今車を運転していますか？", "お父さんは車で通勤していますか？", "お父さんは車を買いましたか？"], "tip_ja": "主語が your father（三人称単数）なので Do ではなく Does で聞きます。", "ja_tl": "Nagmamaneho ba papuntang trabaho ang tatay mo?", "options_tl": ["Nagmamaneho ba ang tatay mo ngayon?", "Nagmamaneho ba papuntang trabaho ang tatay mo?", "Bumili ba ng kotse ang tatay mo?"], "tip_tl": "Dahil third-person singular ang subject (your father), gamitin ang 'Does' sa halip na 'Do'."}, {"id": "u02_q01", "unit": 2, "en": "I visited Kyoto last week.", "correct": 0, "chunks": ["I visited", "Kyoto", "last week."], "ja_ja": "先週京都を訪れました。", "options_ja": ["先週京都を訪れました。", "来週京都を訪れます。", "今京都を訪れています。"], "tip_ja": "visit の過去形は visited。last week は過去を表す目印です。", "ja_tl": "Bumisita ako sa Kyoto noong nakaraang linggo.", "options_tl": ["Bumisita ako sa Kyoto noong nakaraang linggo.", "Bibisita ako sa Kyoto sa susunod na linggo.", "Bumibisita ako sa Kyoto ngayon."], "tip_tl": "Ang past tense ng 'visit' ay 'visited'. Ang 'last week' ay senyales ng nakaraan."}, {"id": "u02_q02", "unit": 2, "en": "What were you doing at 8 p.m.?", "correct": 1, "chunks": ["What", "were you doing", "at 8 p.m.?"], "ja_ja": "昨日の夜8時に何をしていましたか？", "options_ja": ["昨日の夜8時に何をしましたか？", "昨日の夜8時に何をしていましたか？", "夜8時に何をしますか？"], "tip_ja": "were + -ing で『過去のある時点で〜していた（過去進行形）』となります。", "ja_tl": "Ano ang ginagawa mo noong alas-8 ng gabi?", "options_tl": ["Ano ang ginawa mo noong alas-8 ng gabi?", "Ano ang ginagawa mo noong alas-8 ng gabi?", "Ano ang gagawin mo sa alas-8 ng gabi?"], "tip_tl": "'were + -ing' ay nangangahulugang 'ginagawa noong isang partikular na sandali sa nakaraan' (past progressive)."}, {"id": "u02_q03", "unit": 2, "en": "She didn't watch TV yesterday.", "correct": 0, "chunks": ["She didn't", "watch TV", "yesterday."], "ja_ja": "彼女は昨日テレビを見ませんでした。", "options_ja": ["彼女は昨日テレビを見ませんでした。", "彼女は普段テレビを見ません。", "彼女は明日テレビを見ないでしょう。"], "tip_ja": "過去の否定文は主語に関わらず didn't + 動詞の原形 です。", "ja_tl": "Hindi siya nanood ng TV kahapon.", "options_tl": ["Hindi siya nanood ng TV kahapon.", "Hindi siya karaniwang nanonood ng TV.", "Hindi siya manonood ng TV bukas."], "tip_tl": "Sa negatibong pangungusap sa nakaraan, gamitin ang 'didn't + base form', kahit ano pa ang subject."}, {"id": "u02_q04", "unit": 2, "en": "We were watching a movie when he called.", "correct": 0, "chunks": ["We were watching", "a movie", "when he called."], "ja_ja": "彼が電話してきた時、私たちは映画を見ていました。", "options_ja": ["彼が電話してきた時、私たちは映画を見ていました。", "映画を見た後、彼から電話がありました。", "彼に電話しながら映画を見ていました。"], "tip_ja": "『〜していた時に（過去進行形）、〜が起きた（過去形）』の王道パターン。", "ja_tl": "Nanonood kami ng pelikula noong tumawag siya.", "options_tl": ["Nanonood kami ng pelikula noong tumawag siya.", "Tumawag siya pagkatapos naming manood ng pelikula.", "Nanonood kami ng pelikula habang tumatawag sa kanya."], "tip_tl": "Ito ang karaniwang pattern: 'ginagawa noong nangyari ang isang bagay (past progressive), tapos nangyari ang isa pang bagay (past tense)'."}, {"id": "u02_q05", "unit": 2, "en": "Did you buy anything at the store?", "correct": 1, "chunks": ["Did you", "buy anything", "at the store?"], "ja_ja": "お店で何か買いましたか？", "options_ja": ["お店で何か買いますか？", "お店で何か買いましたか？", "お店で何を買いたいですか？"], "tip_ja": "過去の疑問文は Did + 主語 + 動詞の原形？ で作ります。", "ja_tl": "Bumili ka ba ng anuman sa tindahan?", "options_tl": ["Bibili ka ba ng anuman sa tindahan?", "Bumili ka ba ng anuman sa tindahan?", "Ano ang gusto mong bilhin sa tindahan?"], "tip_tl": "Ang tanong sa nakaraan ay ginagawa gamit ang 'Did + subject + base form ng verb?'."}, {"id": "u02_q06", "unit": 2, "en": "He came home early yesterday.", "correct": 0, "chunks": ["He came", "home early", "yesterday."], "ja_ja": "彼は昨日早く帰宅しました。", "options_ja": ["彼は昨日早く帰宅しました。", "彼はいつも早く帰宅します。", "彼は明日早く帰宅します。"], "tip_ja": "come（来る）の過去形は不規則変化の came です。", "ja_tl": "Umuwi siya nang maaga kahapon.", "options_tl": ["Umuwi siya nang maaga kahapon.", "Palagi siyang umuuwi nang maaga.", "Uuwi siya nang maaga bukas."], "tip_tl": "Ang past tense ng 'come' ay ang irregular na 'came'."}, {"id": "u02_q07", "unit": 2, "en": "It was raining heavily this morning.", "correct": 1, "chunks": ["It was", "raining heavily", "this morning."], "ja_ja": "今朝は大雨が降っていました。", "options_ja": ["今朝は大雨が降っています。", "今朝は大雨が降っていました。", "明日の朝は大雨が降るでしょう。"], "tip_ja": "天気の It + was raining で『雨が降っていた』という過去の状況を描写します。", "ja_tl": "Umuulan nang malakas kanina, kaninang umaga.", "options_tl": ["Umuulan nang malakas ngayong umaga.", "Umuulan nang malakas kanina, kaninang umaga.", "Uulan nang malakas bukas ng umaga."], "tip_tl": "Ang 'It + was raining' ay naglalarawan ng kalagayan ng panahon noong nakaraan — 'umuulan noon'."}, {"id": "u02_q08", "unit": 2, "en": "They didn't go to school last Friday.", "correct": 0, "chunks": ["They didn't", "go to school", "last Friday."], "ja_ja": "彼らは先週の金曜日学校に行きませんでした。", "options_ja": ["彼らは先週の金曜日学校に行きませんでした。", "彼らは毎週金曜日学校に行きません。", "彼らは今週の金曜日学校に行きません。"], "tip_ja": "go の過去否定も didn't go と原形に戻すのがポイントです。", "ja_tl": "Hindi sila pumasok noong nakaraang Biyernes.", "options_tl": ["Hindi sila pumasok noong nakaraang Biyernes.", "Hindi sila pumapasok tuwing Biyernes.", "Hindi sila papasok ngayong Biyernes."], "tip_tl": "Sa negatibong nakaraan ng 'go', gamitin din ang base form: 'didn't go'."}, {"id": "u02_q09", "unit": 2, "en": "I was sleeping when the earthquake happened.", "correct": 0, "chunks": ["I was sleeping", "when", "the earthquake", "happened."], "ja_ja": "地震が起きた時、私は寝ていました。", "options_ja": ["地震が起きた時、私は寝ていました。", "地震が起きた後、私は寝ました。", "地震が起きる前に私は寝ました。"], "tip_ja": "起こった出来事(happened) の背景で継続していた動作(was sleeping) を表します。", "ja_tl": "Natutulog ako noong nagkalindol.", "options_tl": ["Natutulog ako noong nagkalindol.", "Natulog ako pagkatapos ng lindol.", "Natulog ako bago ang lindol."], "tip_tl": "Ipinapakita ng pattern na ito ang gawaing nagpapatuloy (was sleeping) habang nangyayari ang isang pangyayari (happened)."}, {"id": "u02_q10", "unit": 2, "en": "Where did you find this key?", "correct": 1, "chunks": ["Where", "did you find", "this key?"], "ja_ja": "この鍵はどこで見つけましたか？", "options_ja": ["この鍵はどこで落としましたか？", "この鍵はどこで見つけましたか？", "この鍵は誰のものですか？"], "tip_ja": "Where did you + 動詞の原形？ で『どこで〜しましたか？』。", "ja_tl": "Saan mo nakita/nahanap ang susing ito?", "options_tl": ["Saan mo nawala ang susing ito?", "Saan mo nakita/nahanap ang susing ito?", "Kanino ang susing ito?"], "tip_tl": "'Where did you + base form?' ay ibig sabihin 'Saan mo ginawa ang ~?'"}, {"id": "u02_q11", "unit": 2, "en": "She was reading a book in her room.", "correct": 1, "chunks": ["She was", "reading a book", "in her room."], "ja_ja": "彼女は部屋で本を読んでいました。", "options_ja": ["彼女は部屋で本を読んでいます。", "彼女は部屋で本を読んでいました。", "彼女は部屋で本を読むのが好きです。"], "tip_ja": "was + reading で過去の一時点での動作の継続を表します。", "ja_tl": "Nagbabasa siya ng libro sa kwarto niya (noon).", "options_tl": ["Nagbabasa siya ng libro sa kwarto niya.", "Nagbabasa siya ng libro sa kwarto niya (noon).", "Mahilig siyang magbasa ng libro sa kwarto niya."], "tip_tl": "'was + reading' ay nagpapakita ng gawaing patuloy sa isang partikular na sandali sa nakaraan."}, {"id": "u02_q12", "unit": 2, "en": "I lost my wallet two days ago.", "correct": 0, "chunks": ["I lost", "my wallet", "two days ago."], "ja_ja": "2日前に財布をなくしました。", "options_ja": ["2日前に財布をなくしました。", "2日前に財布を買いました。", "2日後に財布をなくすでしょう。"], "tip_ja": "lose（失う）の過去形は lost。~ ago は『〜前』という意味。", "ja_tl": "Nawala ang wallet ko dalawang araw na ang nakalipas.", "options_tl": ["Nawala ang wallet ko dalawang araw na ang nakalipas.", "Bumili ako ng wallet dalawang araw na ang nakalipas.", "Mawawala ang wallet ko sa loob ng dalawang araw."], "tip_tl": "Ang past tense ng 'lose' ay 'lost'. Ang '~ ago' ay nangangahulugang '~ na ang nakalipas'."}, {"id": "u03_q01", "unit": 3, "en": "You should see a doctor.", "correct": 1, "chunks": ["You should", "see", "a doctor."], "ja_ja": "お医者さんに診てもらったほうがいいですよ。", "options_ja": ["絶対にお医者さんに行ってください。", "お医者さんに診てもらったほうがいいですよ。", "お医者さんに行くことができます。"], "tip_ja": "should は『〜した方がいいよ』という柔らかい助言・アドバイスです。", "ja_tl": "Mabuti kung magpatingin ka sa doktor.", "options_tl": ["Kailangan mo talagang pumunta sa doktor.", "Mabuti kung magpatingin ka sa doktor.", "Pwede kang pumunta sa doktor."], "tip_tl": "Ang 'should' ay malumanay na payo — 'mabuti kung gagawin mo ito'."}, {"id": "u03_q02", "unit": 3, "en": "Can you help me with this box?", "correct": 0, "chunks": ["Can you", "help me", "with this box?"], "ja_ja": "この箱を運ぶのを手伝ってくれますか？", "options_ja": ["この箱を運ぶのを手伝ってくれますか？", "この箱を運ぶことができますか？（能力）", "この箱を運んでもいいですか？"], "tip_ja": "Can you...? は日常会話で超頻出の『〜してくれる？』という依頼です。", "ja_tl": "Pwede mo ba akong tulungan sa kahong ito?", "options_tl": ["Pwede mo ba akong tulungan sa kahong ito?", "Kaya mo bang buhatin ang kahong ito? (kakayahan)", "Pwede ko bang buhatin ang kahong ito?"], "tip_tl": "Ang 'Can you...?' ay isang napaka-karaniwang pahingi ng tulong sa pang-araw-araw na usapan."}, {"id": "u03_q03", "unit": 3, "en": "You must not press this red button.", "correct": 1, "chunks": ["You must not", "press", "this red button."], "ja_ja": "この赤いボタンを絶対に押してはいけません。", "options_ja": ["この赤いボタンを押す必要はありません。", "この赤いボタンを絶対に押してはいけません。", "この赤いボタンを押さないほうがいいです。"], "tip_ja": "must not は『〜してはならない』という強い禁止を表します。", "ja_tl": "Bawal talagang pindutin ang pulang buton na ito.", "options_tl": ["Hindi mo kailangang pindutin ang pulang buton na ito.", "Bawal talagang pindutin ang pulang buton na ito.", "Mas mabuting hindi mo pindutin ang pulang buton na ito."], "tip_tl": "Ang 'must not' ay mahigpit na bawal — 'talagang hindi dapat gawin'."}, {"id": "u03_q04", "unit": 3, "en": "May I use your phone for a minute?", "correct": 0, "chunks": ["May I", "use your phone", "for a minute?"], "ja_ja": "携帯電話を少しお借りしてもよろしいですか？", "options_ja": ["携帯電話を少しお借りしてもよろしいですか？", "携帯電話を使うことができますか？", "携帯電話を使わなければなりませんか？"], "tip_ja": "May I...? は丁寧で礼儀正しい『〜してもよろしいでしょうか？』です。", "ja_tl": "Pwede ko bang hiramin ang phone mo saglit?", "options_tl": ["Pwede ko bang hiramin ang phone mo saglit?", "Kaya mo bang gamitin ang phone mo?", "Kailangan mo bang gamitin ang phone mo?"], "tip_tl": "Ang 'May I...?' ay magalang na paraan ng pagtatanong ng pahintulot."}, {"id": "u03_q05", "unit": 3, "en": "I will call you back later.", "correct": 1, "chunks": ["I will", "call you back", "later."], "ja_ja": "後でかけ直しますね。", "options_ja": ["後でかけ直す予定になっています。", "後でかけ直しますね。（その場の意思）", "後でかけ直すことができます。"], "tip_ja": "I'll (I will) は『今そうすることを決めた』という話し手の意思を表します。", "ja_tl": "Tatawagan kita mamaya. (desisyon sa sandaling iyon)", "options_tl": ["May plano akong tawagan ka mamaya.", "Tatawagan kita mamaya. (desisyon sa sandaling iyon)", "Kaya kitang tawagan mamaya."], "tip_tl": "Ang 'I'll' (I will) ay nagpapakita ng desisyon na ginawa mismo sa oras na iyon."}, {"id": "u03_q06", "unit": 3, "en": "You don't have to hurry.", "correct": 1, "chunks": ["You don't have to", "hurry."], "ja_ja": "急ぐ必要はありませんよ。", "options_ja": ["急いではいけません。", "急ぐ必要はありませんよ。", "急ぐべきではありません。"], "tip_ja": "don't have to は『〜する必要はない（〜しなくてもいい）』という意味になります。", "ja_tl": "Hindi mo naman kailangang magmadali.", "options_tl": ["Bawal kang magmadali.", "Hindi mo naman kailangang magmadali.", "Hindi ka dapat magmadali."], "tip_tl": "'don't have to' ay nangangahulugang 'hindi kinakailangan' — hindi ito bawal, kundi optional."}, {"id": "u03_q07", "unit": 3, "en": "Could you speak a little more slowly?", "correct": 0, "chunks": ["Could you", "speak", "a little more slowly?"], "ja_ja": "もう少しゆっくり話していただけますか？", "options_ja": ["もう少しゆっくり話していただけますか？", "もう少しゆっくり話すことができますか？", "もう少しゆっくり話すべきですか？"], "tip_ja": "Could you...? は Can you...? よりも丁寧な『〜していただけますか？』です。", "ja_tl": "Pwede ka bang magsalita nang mas mabagal?", "options_tl": ["Pwede ka bang magsalita nang mas mabagal?", "Kaya mo bang magsalita nang mas mabagal?", "Kailangan mo bang magsalita nang mas mabagal?"], "tip_tl": "Ang 'Could you...?' ay mas magalang kumpara sa 'Can you...?'."}, {"id": "u03_q08", "unit": 3, "en": "We should leave early to avoid traffic.", "correct": 1, "chunks": ["We should", "leave early", "to avoid traffic."], "ja_ja": "渋滞を避けるために早く出発すべきです。", "options_ja": ["渋滞を避けるために早く出発しなければなりません。", "渋滞を避けるために早く出発すべきです。", "渋滞を避けるために早く出発できます。"], "tip_ja": "提案や判断として『〜した方が良い・懸命だ』と伝える should。", "ja_tl": "Mabuti kung aalis kami nang maaga para makaiwas sa traffic.", "options_tl": ["Kailangan naming umalis nang maaga para makaiwas sa traffic.", "Mabuti kung aalis kami nang maaga para makaiwas sa traffic.", "Kaya naming umalis nang maaga para makaiwas sa traffic."], "tip_tl": "Ang 'should' dito ay nagbibigay-mungkahi o hatol — 'mainam kung gagawin'."}, {"id": "u03_q09", "unit": 3, "en": "He can speak three languages.", "correct": 0, "chunks": ["He can", "speak", "three languages."], "ja_ja": "彼は3ヶ国語を話すことができます。", "options_ja": ["彼は3ヶ国語を話すことができます。", "彼は3ヶ国語を話すべきです。", "彼は3ヶ国語を話すでしょう。"], "tip_ja": "能力として『〜できる』を表す基本的な can です。", "ja_tl": "Marunong siyang magsalita ng tatlong wika.", "options_tl": ["Marunong siyang magsalita ng tatlong wika.", "Dapat siyang matutong magsalita ng tatlong wika.", "Matututo siyang magsalita ng tatlong wika."], "tip_tl": "Ang basic na 'can' na ito ay tumutukoy sa kakayahan — 'marunong gumawa ng ~'."}, {"id": "u03_q10", "unit": 3, "en": "You must finish your homework by 9 p.m.", "correct": 1, "chunks": ["You must", "finish your homework", "by 9 p.m."], "ja_ja": "9時までに宿題を終わらせなければなりません。", "options_ja": ["9時までに宿題を終わらせるべきです。", "9時までに宿題を終わらせなければなりません。", "9時までに宿題を終わらせてもいいです。"], "tip_ja": "must は避けて通れない必要性・義務『絶対に〜しなければならない』。", "ja_tl": "Kailangan mong matapos ang homework mo bago mag-alas-9.", "options_tl": ["Mabuti kung matatapos mo ang homework mo bago mag-alas-9.", "Kailangan mong matapos ang homework mo bago mag-alas-9.", "Pwede mong tapusin ang homework mo bago mag-alas-9."], "tip_tl": "Ang 'must' ay hindi maiiwasang pangangailangan/obligasyon — 'talagang kailangang gawin'."}, {"id": "u03_q11", "unit": 3, "en": "It might rain later today.", "correct": 1, "chunks": ["It might", "rain", "later today."], "ja_ja": "今日の後で雨が降るかもしれません。", "options_ja": ["今日の後で絶対雨が降ります。", "今日の後で雨が降るかもしれません。", "今日の後で雨が降るはずです。"], "tip_ja": "might は may よりもさらに確率が低い『ひょっとしたら〜かもしれない』。", "ja_tl": "Baka umulan mamaya.", "options_tl": ["Sigurado talagang uulan mamaya.", "Baka umulan mamaya.", "Malamang na uulan mamaya."], "tip_tl": "Ang 'might' ay mas mababa pa ang posibilidad kaysa 'may' — 'baka, hindi sigurado'."}, {"id": "u03_q12", "unit": 3, "en": "Shall I open the window for you?", "correct": 0, "chunks": ["Shall I", "open the window", "for you?"], "ja_ja": "窓を開けましょうか？", "options_ja": ["窓を開けましょうか？", "窓を開けてくれませんか？", "窓を開けるべきですか？"], "tip_ja": "Shall I...? は相手のために『（私が）〜しましょうか？』と申し出る表現。", "ja_tl": "Buksan ko ba ang bintana para sa'yo?", "options_tl": ["Buksan ko ba ang bintana para sa'yo?", "Buksan mo ba ang bintana para sa akin?", "Dapat mo bang buksan ang bintana?"], "tip_tl": "Ang 'Shall I...?' ay pag-aalok — '(ako) buksan ko ba ang ~ para sa'yo?'."}, {"id": "u04_q01", "unit": 4, "en": "I am going to visit my grandparents this weekend.", "correct": 0, "chunks": ["I am going to", "visit my grandparents", "this weekend."], "ja_ja": "今週末、祖父母の家を訪ねる予定です。", "options_ja": ["今週末、祖父母の家を訪ねる予定です。", "今週末、祖父母の家に行こうかな。", "今週末、祖父母の家に行きました。"], "tip_ja": "be going to は前々から決めていた『予定・計画』を表します。", "ja_tl": "May plano akong dalawin ang lolo't lola ko ngayong weekend.", "options_tl": ["May plano akong dalawin ang lolo't lola ko ngayong weekend.", "Baka dalawin ko ang lolo't lola ko ngayong weekend.", "Dinalaw ko ang lolo't lola ko ngayong weekend."], "tip_tl": "Ang 'be going to' ay tumutukoy sa 'plano' na dati nang napagpasyahan."}, {"id": "u04_q02", "unit": 4, "en": "It's cold in here. I'll close the window.", "correct": 1, "chunks": ["It's cold in here.", "I'll close", "the window."], "ja_ja": "ここ寒いですね。窓を閉めますね。", "options_ja": ["ここ寒いですね。窓を閉める予定です。", "ここ寒いですね。窓を閉めますね。", "ここ寒いですね。窓を閉めました。"], "tip_ja": "その場で『〜しよう』と思いついて決めた行動には will (I'll) を使います。", "ja_tl": "Malamig dito. Isasara ko na ang bintana.", "options_tl": ["Malamig dito. May plano akong isara ang bintana.", "Malamig dito. Isasara ko na ang bintana.", "Malamig dito. Isinara ko na ang bintana."], "tip_tl": "Kapag biglang naisip ang isang aksyon at agad idesisyon sa mismong sandali, gamitin ang 'will' (I'll)."}, {"id": "u04_q03", "unit": 4, "en": "Are you going to join the party tonight?", "correct": 0, "chunks": ["Are you going to", "join the party", "tonight?"], "ja_ja": "今夜のパーティーに参加する予定ですか？", "options_ja": ["今夜のパーティーに参加する予定ですか？", "今夜のパーティーに参加してくれますか？", "今夜のパーティーに参加しましたか？"], "tip_ja": "相手の既定の予定を聞くときは Are you going to...? を使います。", "ja_tl": "May plano ka bang sumali sa party mamayang gabi?", "options_tl": ["May plano ka bang sumali sa party mamayang gabi?", "Pwede ka bang sumali sa party mamayang gabi?", "Sumali ka ba sa party mamayang gabi?"], "tip_tl": "Gamitin ang 'Are you going to...?' kapag tinatanong ang naunang plano ng kausap."}, {"id": "u04_q04", "unit": 4, "en": "I think it will be sunny tomorrow.", "correct": 1, "chunks": ["I think", "it will be", "sunny tomorrow."], "ja_ja": "明日は晴れると思います。", "options_ja": ["明日は晴れる予定になっています。", "明日は晴れると思います。（個人的推測）", "明日は晴れるに違いない。"], "tip_ja": "根拠のない直感や個人の推測には I think + will がぴったりです。", "ja_tl": "Sa palagay ko, maaraw bukas.", "options_tl": ["Sigurado na maaraw bukas.", "Sa palagay ko, maaraw bukas.", "Tiyak na maaraw bukas."], "tip_tl": "Kapag walang matibay na basehan, personal lang na hula o palagay, akma ang 'I think + will'."}, {"id": "u04_q05", "unit": 4, "en": "What are you going to do after graduation?", "correct": 1, "chunks": ["What", "are you going to do", "after graduation?"], "ja_ja": "卒業した後は何をする予定ですか？", "options_ja": ["卒業した後は何をしたいですか？", "卒業した後は何をする予定ですか？", "卒業した後は何をしましたか？"], "tip_ja": "将来の計画・意図を尋ねる定番フレーズです。", "ja_tl": "Ano ang plano mong gawin pagkatapos ng graduation?", "options_tl": ["Ano ang gusto mong gawin pagkatapos ng graduation?", "Ano ang plano mong gawin pagkatapos ng graduation?", "Ano ang ginawa mo pagkatapos ng graduation?"], "tip_tl": "Ito ang karaniwang tanong tungkol sa plano o hangarin sa hinaharap."}, {"id": "u04_q06", "unit": 4, "en": "Don't worry, I won't tell anyone.", "correct": 1, "chunks": ["Don't worry,", "I won't tell", "anyone."], "ja_ja": "心配しないで、誰にも言わないから。", "options_ja": ["心配しないで、誰にも言わない予定だから。", "心配しないで、誰にも言わないから。（約束）", "心配しないで、誰も話さないよ。"], "tip_ja": "won't (will not) は『絶対に〜しない』という強い意志・約束を表します。", "ja_tl": "Huwag kang mag-alala, hindi ko sasabihin kahit kanino. (pangako)", "options_tl": ["Huwag kang mag-alala, wala akong planong sabihin kahit kanino.", "Huwag kang mag-alala, hindi ko sasabihin kahit kanino. (pangako)", "Huwag kang mag-alala, walang magsasabi."], "tip_tl": "Ang 'won't' (will not) ay malakas na pangako o determinasyon — 'talagang hindi ko gagawin'."}, {"id": "u04_q07", "unit": 4, "en": "Look at those dark clouds! It's going to rain.", "correct": 1, "chunks": ["Look at those dark clouds!", "It's going to", "rain."], "ja_ja": "あの暗い雲を見て！雨が降りそうだよ。", "options_ja": ["あの暗い雲を見て！雨が降ると思うよ。", "あの暗い雲を見て！雨が降りそうだよ。", "あの暗い雲を見て！雨が降っていたよ。"], "tip_ja": "目の前の明確な兆候（黒い雲）から『〜しそうだ』と予測するときは be going to。", "ja_tl": "Tingnan mo ang maiitim na ulap! Uulan yata.", "options_tl": ["Tingnan mo ang maiitim na ulap! Sa palagay ko uulan.", "Tingnan mo ang maiitim na ulap! Uulan yata.", "Tingnan mo ang maiitim na ulap! Umulan kanina."], "tip_tl": "Kapag may malinaw na palatandaan sa harap mo (maiitim na ulap), gamitin ang 'be going to' para sa hula."}, {"id": "u04_q08", "unit": 4, "en": "Will you pass me the salt, please?", "correct": 0, "chunks": ["Will you", "pass me the salt,", "please?"], "ja_ja": "塩を取っていただけますか？", "options_ja": ["塩を取っていただけますか？", "塩を取る予定ですか？", "塩を取ることができますか？"], "tip_ja": "Will you...? は相手に『〜してくれますか？』と頼む表現です。", "ja_tl": "Pwede mo ba akong abutan ng asin?", "options_tl": ["Pwede mo ba akong abutan ng asin?", "May plano ka bang iabot ang asin?", "Kaya mo bang iabot ang asin?"], "tip_tl": "Ang 'Will you...?' ay paraan ng paghingi ng pabor — 'pwede mo ba akong ~?'."}, {"id": "u04_q09", "unit": 4, "en": "We are going to buy a new car next month.", "correct": 0, "chunks": ["We are going to", "buy a new car", "next month."], "ja_ja": "来月、新しい車を買う予定です。", "options_ja": ["来月、新しい車を買う予定です。", "来月、新しい車を買うかもしれません。", "来月、新しい車を買いたいです。"], "tip_ja": "すでに家族で話し合って決まっている計画なので be going to。", "ja_tl": "May plano kaming bumili ng bagong kotse sa susunod na buwan.", "options_tl": ["May plano kaming bumili ng bagong kotse sa susunod na buwan.", "Baka kami bumili ng bagong kotse sa susunod na buwan.", "Gusto naming bumili ng bagong kotse sa susunod na buwan."], "tip_tl": "Dahil napagusapan at napagpasyahan na ito ng pamilya, gamitin ang 'be going to'."}, {"id": "u04_q10", "unit": 4, "en": "I will carry that heavy bag for you.", "correct": 1, "chunks": ["I will carry", "that heavy bag", "for you."], "ja_ja": "その重いバッグを持ってあげるよ。", "options_ja": ["その重いバッグを持つ予定です。", "その重いバッグを持ってあげるよ。", "その重いバッグを持ってもいいですか？"], "tip_ja": "困っている人を見てその場で『〜してあげる』と申し出るときは I will。", "ja_tl": "Buhatin ko na ang mabigat na bag na iyan para sa'yo.", "options_tl": ["May plano akong buhatin ang mabigat na bag na iyan.", "Buhatin ko na ang mabigat na bag na iyan para sa'yo.", "Pwede ko bang buhatin ang mabigat na bag na iyan?"], "tip_tl": "Kapag nakita mo ang taong nahihirapan at agad nag-alok ka ng tulong, gamitin ang 'I will'."}, {"id": "u04_q11", "unit": 4, "en": "Is it going to be cold this evening?", "correct": 0, "chunks": ["Is it going to be", "cold", "this evening?"], "ja_ja": "今晩は寒くなる予定（予報）ですか？", "options_ja": ["今晩は寒くなる予定ですか？", "今晩は寒くなりましたか？", "今晩は寒いですか？"], "tip_ja": "天気の予定・予測を聞く Is it going to be...? の形。", "ja_tl": "Lalamig ba mamayang gabi (ayon sa forecast)?", "options_tl": ["Lalamig ba mamayang gabi (ayon sa forecast)?", "Lumamig ba mamayang gabi?", "Malamig ba mamayang gabi?"], "tip_tl": "Ito ang pattern na 'Is it going to be...?' para itanong ang inaasahang panahon."}, {"id": "u04_q12", "unit": 4, "en": "I'll have a cup of coffee, please.", "correct": 1, "chunks": ["I'll have", "a cup of coffee,", "please."], "ja_ja": "コーヒーを一杯いただけますか（それにします）。", "options_ja": ["コーヒーを一杯飲む予定です。", "コーヒーを一杯いただけますか（注文）。", "コーヒーを一杯飲みたいです。"], "tip_ja": "レストラン等でメニューを見て『これにします』と決める時は I'll have...。", "ja_tl": "Isang tasang kape nga po. (order)", "options_tl": ["May plano akong uminom ng isang tasang kape.", "Isang tasang kape nga po. (order)", "Gusto kong uminom ng isang tasang kape."], "tip_tl": "Kapag nagpasya ka na sa menu sa restawran, gamitin ang 'I'll have...'."}, {"id": "u05_q01", "unit": 5, "en": "I decided to study abroad next year.", "correct": 0, "chunks": ["I decided", "to study abroad", "next year."], "ja_ja": "来年留学することを決めました。", "options_ja": ["来年留学することを決めました。", "来年留学したいと思っています。", "来年留学することを勧められました。"], "tip_ja": "decide の後ろは未来に向かうニュアンスの不定詞 to do を使います。", "ja_tl": "Nagpasya akong mag-aral sa ibang bansa sa susunod na taon.", "options_tl": ["Nagpasya akong mag-aral sa ibang bansa sa susunod na taon.", "Gusto kong mag-aral sa ibang bansa sa susunod na taon.", "Hinikayat akong mag-aral sa ibang bansa sa susunod na taon."], "tip_tl": "Pagkatapos ng 'decide', gamitin ang infinitive 'to do' na tumuturo sa hinaharap."}, {"id": "u05_q02", "unit": 5, "en": "Thank you for coming today.", "correct": 0, "chunks": ["Thank you", "for coming", "today."], "ja_ja": "今日は来てくれてありがとうございます。", "options_ja": ["今日は来てくれてありがとうございます。", "今日はお越しいただけますか？", "今日は来ることができて良かったです。"], "tip_ja": "前置詞 for の後ろは動詞の形を動名詞 (-ing) にします。", "ja_tl": "Salamat sa pagpunta mo ngayon.", "options_tl": ["Salamat sa pagpunta mo ngayon.", "Pupunta ka ba ngayon?", "Nakaya kong pumunta ngayon."], "tip_tl": "Pagkatapos ng preposition na 'for', gamitin ang gerund (-ing) na anyo ng verb."}, {"id": "u05_q03", "unit": 5, "en": "He stopped smoking two years ago.", "correct": 1, "chunks": ["He stopped", "smoking", "two years ago."], "ja_ja": "彼は2年前にタバコを吸うのをやめました。", "options_ja": ["彼は2年前にタバコを吸うために立ち止まりました。", "彼は2年前にタバコを吸うのをやめました。", "彼は2年間タバコを吸い続けています。"], "tip_ja": "stop -ing は『〜するのをやめる』。stop to do は『〜するために立ち止まる』。", "ja_tl": "Tumigil siya sa paninigarilyo dalawang taon na ang nakalipas.", "options_tl": ["Huminto siya para manigarilyo dalawang taon na ang nakalipas.", "Tumigil siya sa paninigarilyo dalawang taon na ang nakalipas.", "Patuloy pa rin siyang naninigarilyo sa loob ng dalawang taon."], "tip_tl": "'stop -ing' ay 'tumigil sa paggawa ng ~'. Ang 'stop to do' naman ay 'huminto para gawin ang ~'."}, {"id": "u05_q04", "unit": 5, "en": "I enjoy listening to music in my room.", "correct": 0, "chunks": ["I enjoy", "listening to music", "in my room."], "ja_ja": "部屋で音楽を聴くのを楽しんでいます。", "options_ja": ["部屋で音楽を聴くのを楽しんでいます。", "部屋で音楽を聴きたいです。", "部屋で音楽を聴く予定です。"], "tip_ja": "enjoy の目的語は常に動名詞 (-ing) になります（to 不定詞は不可）。", "ja_tl": "Natutuwa akong makinig ng musika sa kwarto ko.", "options_tl": ["Natutuwa akong makinig ng musika sa kwarto ko.", "Gusto kong makinig ng musika sa kwarto ko.", "May plano akong makinig ng musika sa kwarto ko."], "tip_tl": "Ang object ng 'enjoy' ay palaging gerund (-ing) — hindi pwede ang 'to' infinitive."}, {"id": "u05_q05", "unit": 5, "en": "She wants to be a doctor in the future.", "correct": 0, "chunks": ["She wants", "to be a doctor", "in the future."], "ja_ja": "彼女は将来医者になりたいと思っています。", "options_ja": ["彼女は将来医者になりたいと思っています。", "彼女は将来医者になる予定です。", "彼女は将来医者になるのが得意です。"], "tip_ja": "want の目的語はこれからのことを表す to 不定詞を使います。", "ja_tl": "Gusto niyang maging doktor sa hinaharap.", "options_tl": ["Gusto niyang maging doktor sa hinaharap.", "May plano siyang maging doktor sa hinaharap.", "Magaling siyang maging doktor sa hinaharap."], "tip_tl": "Ang object ng 'want' ay gumagamit ng infinitive 'to' na tumuturo sa darating pang bagay."}, {"id": "u05_q06", "unit": 5, "en": "Don't forget to lock the door when you leave.", "correct": 1, "chunks": ["Don't forget", "to lock the door", "when you leave."], "ja_ja": "出かける時、鍵をかけるのを忘れないでね。", "options_ja": ["出かける時、鍵をかけたのを忘れないでね。", "出かける時、鍵をかけるのを忘れないでね。", "出かける時、鍵がかかっているか確認してね。"], "tip_ja": "forget to do は『（これから）〜するのを忘れる』という意味。", "ja_tl": "Huwag kalimutang ikandado ang pinto pag-alis mo.", "options_tl": ["Huwag kalimutang ikinandado mo ang pinto noong umalis ka.", "Huwag kalimutang ikandado ang pinto pag-alis mo.", "Siguraduhin mong nakakandado ang pinto pag-alis mo."], "tip_tl": "'forget to do' ay 'makalimutang gawin (sa hinaharap) ang ~'."}, {"id": "u05_q07", "unit": 5, "en": "I remember meeting him at the party.", "correct": 1, "chunks": ["I remember", "meeting him", "at the party."], "ja_ja": "パーティーで彼に会ったことを覚えています。", "options_ja": ["パーティーで彼に会うことを覚えています。", "パーティーで彼に会ったことを覚えています。", "パーティーで彼に会う約束を覚えています。"], "tip_ja": "remember -ing は『（過去に）〜したことを覚えている』。", "ja_tl": "Naaalala kong nakilala ko siya sa party.", "options_tl": ["Naaalala kong makikilala siya sa party.", "Naaalala kong nakilala ko siya sa party.", "Naaalala ko ang pangako naming magkita sa party."], "tip_tl": "'remember -ing' ay 'naaalalang nagawa (noon) ang ~'."}, {"id": "u05_q08", "unit": 5, "en": "It started to rain heavily an hour ago.", "correct": 0, "chunks": ["It started", "to rain heavily", "an hour ago."], "ja_ja": "1時間前に雨が激しく降り始めました。", "options_ja": ["1時間前に雨が激しく降り始めました。", "1時間前に雨が止みました。", "1時間後には雨が激しく降るでしょう。"], "tip_ja": "start や begin は to 不定詞も -ing も両方同じ意味で使えます。", "ja_tl": "Nagsimulang umulan nang malakas isang oras na ang nakalipas.", "options_tl": ["Nagsimulang umulan nang malakas isang oras na ang nakalipas.", "Tumigil na ang ulan isang oras na ang nakalipas.", "Uulan nang malakas isang oras mula ngayon."], "tip_tl": "Ang 'start' o 'begin' ay pwedeng sundan ng 'to' infinitive o '-ing', pareho lang ang ibig sabihin."}, {"id": "u05_q09", "unit": 5, "en": "My goal is to pass the English exam.", "correct": 0, "chunks": ["My goal is", "to pass", "the English exam."], "ja_ja": "私の目標は英語の試験に合格することです。", "options_ja": ["私の目標は英語の試験に合格することです。", "私の目標は英語を毎日勉強することです。", "私の目標は英語で会話できるようになることです。"], "tip_ja": "be動詞 + to do で『〜すること（補語）』を表します。", "ja_tl": "Ang layunin ko ay pumasa sa English exam.", "options_tl": ["Ang layunin ko ay pumasa sa English exam.", "Ang layunin ko ay mag-aral ng English araw-araw.", "Ang layunin ko ay makapag-usap nang maayos sa English."], "tip_tl": "Be-verb + to do ay ginagamit para sabihing 'ang ~ ay gawing ~ (complement)'."}, {"id": "u05_q10", "unit": 5, "en": "She practice playing the piano every day.", "correct": 0, "chunks": ["She practices", "playing the piano", "every day."], "ja_ja": "彼女は毎日ピアノの練習をしています。", "options_ja": ["彼女は毎日ピアノの練習をしています。", "彼女は毎日ピアノを聞いています。", "彼女は毎日ピアノを買いたがっています。"], "tip_ja": "practice（練習する）の後ろも動名詞 -ing を取ります。", "ja_tl": "Nagsasanay siyang mag-piano araw-araw.", "options_tl": ["Nagsasanay siyang mag-piano araw-araw.", "Nakikinig siya ng piano araw-araw.", "Gusto niyang bumili ng piano."], "tip_tl": "Ang 'practice' (magsanay) ay sinusundan din ng gerund na '-ing'."}, {"id": "u05_q11", "unit": 5, "en": "I tried to move the desk, but it was too heavy.", "correct": 0, "chunks": ["I tried to move", "the desk,", "but it was too heavy."], "ja_ja": "机を動かそうとしましたが、重すぎました。", "options_ja": ["机を動かそうとしましたが、重すぎました。", "試しに机を動かしてみましたが、重すぎました。", "机を動かすのを諦めました。"], "tip_ja": "try to do は『〜しようと試みる（努力・挑戦）』です。", "ja_tl": "Sinubukan kong ilipat ang mesa, pero napakabigat.", "options_tl": ["Sinubukan kong ilipat ang mesa, pero napakabigat.", "Nasubukan kong ilipat ang mesa, pero napakabigat.", "Sumuko akong ilipat ang mesa."], "tip_tl": "'try to do' ay 'sumubok gawin ang ~' (pagsisikap)."}, {"id": "u05_q12", "unit": 5, "en": "Traveling around the world is my dream.", "correct": 0, "chunks": ["Traveling", "around the world", "is my dream."], "ja_ja": "世界中を旅することが私の夢です。", "options_ja": ["世界中を旅することが私の夢です。", "世界中を旅する予定があります。", "世界中を旅したことがあります。"], "tip_ja": "文の主語として『〜すること』と言うときは動名詞 (-ing) を頭に置きます。", "ja_tl": "Ang mangibang-bansa sa buong mundo ang pangarap ko.", "options_tl": ["Ang mangibang-bansa sa buong mundo ang pangarap ko.", "May plano akong mangibang-bansa sa buong mundo.", "Nakapaglakbay na ako sa buong mundo."], "tip_tl": "Kapag gagawing subject ng pangungusap ang '~ paggawa', ilagay ang gerund (-ing) sa simula."}, {"id": "u06_q01", "unit": 6, "en": "This temple was built about 400 years ago.", "correct": 0, "chunks": ["This temple", "was built", "about 400 years ago."], "ja_ja": "この寺院は約400年前に建てられました。", "options_ja": ["この寺院は約400年前に建てられました。", "この寺院は約400年間ここにあります。", "この寺院は約400年前に再建されました。"], "tip_ja": "was + 過去分詞(built) で過去の受け身『〜された』を表します。", "ja_tl": "Ang templong ito ay itinayo humigit-kumulang 400 taon na ang nakalipas.", "options_tl": ["Ang templong ito ay itinayo humigit-kumulang 400 taon na ang nakalipas.", "Ang templong ito ay narito na sa loob ng 400 taon.", "Ang templong ito ay muling itinayo humigit-kumulang 400 taon na ang nakalipas."], "tip_tl": "'was + past participle (built)' ay nagpapahayag ng passive voice sa nakaraan — 'itinayo'."}, {"id": "u06_q02", "unit": 6, "en": "English is spoken in many countries.", "correct": 0, "chunks": ["English", "is spoken", "in many countries."], "ja_ja": "英語は多くの国で話されています。", "options_ja": ["英語は多くの国で話されています。", "多くの国で英語を勉強しています。", "英語は多くの国で必要とされています。"], "tip_ja": "現在形での受け身 is spoken。『（一般的・習慣的に）話されている』。", "ja_tl": "Ang Ingles ay sinasalita sa maraming bansa.", "options_tl": ["Ang Ingles ay sinasalita sa maraming bansa.", "Nag-aaral ang mga tao ng Ingles sa maraming bansa.", "Ang Ingles ay kailangan sa maraming bansa."], "tip_tl": "Passive voice sa present tense: 'is spoken' — 'sinasalita (karaniwan/palagi)'."}, {"id": "u06_q03", "unit": 6, "en": "The room is cleaned every morning.", "correct": 0, "chunks": ["The room", "is cleaned", "every morning."], "ja_ja": "その部屋は毎朝清掃されています。", "options_ja": ["その部屋は毎朝清掃されています。", "その部屋は毎朝掃除しなければなりません。", "その部屋は今朝掃除されました。"], "tip_ja": "every morning（習慣）なので現在の受け身 is cleaned になります。", "ja_tl": "Ang kwarto ay nililinis tuwing umaga.", "options_tl": ["Ang kwarto ay nililinis tuwing umaga.", "Kailangang linisin ang kwarto tuwing umaga.", "Ang kwarto ay nilinis kaninang umaga."], "tip_tl": "Dahil 'every morning' (nakaugalian), gamitin ang present passive na 'is cleaned'."}, {"id": "u06_q04", "unit": 6, "en": "These photos were taken by my brother.", "correct": 1, "chunks": ["These photos", "were taken", "by my brother."], "ja_ja": "これらの写真は私の兄（弟）によって撮影されました。", "options_ja": ["これらの写真は私の兄が撮る予定です。", "これらの写真は私の兄によって撮影されました。", "これらの写真は私の兄に見せてもらいました。"], "tip_ja": "主語が複数形(These photos)なので過去形受け身は were taken。", "ja_tl": "Ang mga litratong ito ay kinuha ng kapatid kong lalaki.", "options_tl": ["Kukunan ng litrato ng kapatid kong lalaki ang mga ito.", "Ang mga litratong ito ay kinuha ng kapatid kong lalaki.", "Ang mga litratong ito ay ipinakita sa akin ng kapatid kong lalaki."], "tip_tl": "Dahil maramihan ang subject (These photos), ang past passive ay 'were taken'."}, {"id": "u06_q05", "unit": 6, "en": "Was this book written in English?", "correct": 0, "chunks": ["Was this book", "written", "in English?"], "ja_ja": "この本は英語で書かれましたか？", "options_ja": ["この本は英語で書かれましたか？", "この本を英語で読みましたか？", "この本は英語訳されていますか？"], "tip_ja": "受け身の疑問文は Be動詞を主語の前に出します。", "ja_tl": "Sinulat ba ang librong ito sa Ingles?", "options_tl": ["Sinulat ba ang librong ito sa Ingles?", "Binasa mo ba ang librong ito sa Ingles?", "Isinalin ba ang librong ito sa Ingles?"], "tip_tl": "Sa tanong sa passive voice, ilagay ang be-verb bago ang subject."}, {"id": "u06_q06", "unit": 6, "en": "The smartphone was invented in the 21st century.", "correct": 0, "chunks": ["The smartphone", "was invented", "in the 21st century."], "ja_ja": "スマートフォンは21世紀に発明されました。", "options_ja": ["スマートフォンは21世紀に発明されました。", "スマートフォンは21世紀に普及しました。", "スマートフォンは21世紀に作られ始めました。"], "tip_ja": "invent（発明する）の過去分詞 invented。", "ja_tl": "Ang smartphone ay naimbento noong ika-21 siglo.", "options_tl": ["Ang smartphone ay naimbento noong ika-21 siglo.", "Ang smartphone ay naging popular noong ika-21 siglo.", "Ang smartphone ay nagsimulang gawin noong ika-21 siglo."], "tip_tl": "Ang past participle ng 'invent' (imbento) ay 'invented'."}, {"id": "u06_q07", "unit": 6, "en": "I was invited to her birthday party.", "correct": 0, "chunks": ["I was invited", "to her", "birthday party."], "ja_ja": "彼女の誕生日パーティーに招待されました。", "options_ja": ["彼女の誕生日パーティーに招待されました。", "彼女の誕生日パーティーに参加しました。", "彼女を誕生日パーティーに招待しました。"], "tip_ja": "I was invited to ~ で『〜に招かれた・招待された』。", "ja_tl": "Inanyayahan ako sa kaarawan niya.", "options_tl": ["Inanyayahan ako sa kaarawan niya.", "Nagpunta ako sa kaarawan niya.", "Inanyayahan ko siya sa kaarawan niya."], "tip_tl": "'I was invited to ~' ay 'inanyayahan ako sa ~'."}, {"id": "u06_q08", "unit": 6, "en": "Paper is made from wood.", "correct": 0, "chunks": ["Paper", "is made", "from wood."], "ja_ja": "紙は木材から作られています。", "options_ja": ["紙は木材から作られています。", "木材は紙から作られています。", "紙は木材でできています（目視できる）。"], "tip_ja": "原材料が変質して作られる場合は is made from を使います。", "ja_tl": "Ang papel ay gawa mula sa kahoy.", "options_tl": ["Ang papel ay gawa mula sa kahoy.", "Ang kahoy ay gawa mula sa papel.", "Ang papel ay gawa sa kahoy (nakikita mo ang materyal)."], "tip_tl": "Kapag nagbago ang hitsura ng materyales, gamitin ang 'is made from'."}, {"id": "u06_q09", "unit": 6, "en": "The stolen car was found near the station.", "correct": 0, "chunks": ["The stolen car", "was found", "near the station."], "ja_ja": "盗まれた車が駅の近くで見つかりました。", "options_ja": ["盗まれた車が駅の近くで見つかりました。", "盗まれた車を駅の近くで探しました。", "盗まれた車が駅の近くに捨てられました。"], "tip_ja": "find（見つける）の過去分詞は found です。", "ja_tl": "Ang ninakaw na kotse ay natagpuan malapit sa istasyon.", "options_tl": ["Ang ninakaw na kotse ay natagpuan malapit sa istasyon.", "Hinanap nila ang ninakaw na kotse malapit sa istasyon.", "Ang ninakaw na kotse ay iniwan malapit sa istasyon."], "tip_tl": "Ang past participle ng 'find' (hanap) ay 'found'."}, {"id": "u06_q10", "unit": 6, "en": "All the tickets were sold out in five minutes.", "correct": 0, "chunks": ["All the tickets", "were sold out", "in five minutes."], "ja_ja": "すべてのチケットが5分で売り切れました。", "options_ja": ["すべてのチケットが5分で売り切れました。", "すべてのチケットが5分で予約されました。", "すべてのチケットが5分後に発売されます。"], "tip_ja": "sell out（売り切る）の受け身 were sold out（売り切れた）。", "ja_tl": "Naubos ang lahat ng tiket sa loob ng limang minuto.", "options_tl": ["Naubos ang lahat ng tiket sa loob ng limang minuto.", "Na-book ang lahat ng tiket sa loob ng limang minuto.", "Ibebenta ang lahat ng tiket pagkalipas ng limang minuto."], "tip_tl": "'sell out' passive: 'were sold out' (naubos ang paninda)."}, {"id": "u06_q11", "unit": 6, "en": "Is Spanish spoken in Brazil?", "correct": 0, "chunks": ["Is Spanish", "spoken", "in Brazil?"], "ja_ja": "ブラジルではスペイン語が話されていますか？", "options_ja": ["ブラジルではスペイン語が話されていますか？", "ブラジル人はスペイン語を話しますか？", "スペインではブラジル語が話されていますか？"], "tip_ja": "言語が主語になるので Is Spanish spoken...? となります。", "ja_tl": "Sinasalita ba ang Espanyol sa Brazil?", "options_tl": ["Sinasalita ba ang Espanyol sa Brazil?", "Marunong ba ang mga Brazilian ng Espanyol?", "Sinasalita ba ang Brazilian sa Espanya?"], "tip_tl": "Ang wika ang naging subject, kaya 'Is Spanish spoken...?'."}, {"id": "u06_q12", "unit": 6, "en": "The store is closed on Mondays.", "correct": 0, "chunks": ["The store", "is closed", "on Mondays."], "ja_ja": "その店は月曜日は定休日（閉店）です。", "options_ja": ["その店は月曜日は定休日です。", "その店は月曜日に開店します。", "その店は月曜日だけ開いています。"], "tip_ja": "is closed で『閉店している（状態・受け身）』を表します。", "ja_tl": "Sarado ang tindahan tuwing Lunes.", "options_tl": ["Sarado ang tindahan tuwing Lunes.", "Bukas ang tindahan tuwing Lunes.", "Tuwing Lunes lang bukas ang tindahan."], "tip_tl": "'is closed' ay nangangahulugang 'nakasarado (kalagayan/passive)'."}, {"id": "u07_q01", "unit": 7, "en": "I have lived in Tokyo for five years.", "correct": 1, "chunks": ["I have lived", "in Tokyo", "for five years."], "ja_ja": "私は東京に5年間住んでいます（今も）。", "options_ja": ["私は東京に5年間住んでいました（過去）。", "私は東京に5年間住んでいます（今も）。", "私は5年後に東京に住む予定です。"], "tip_ja": "have + 過去分詞 + for ~ で『過去から今もずっと〜している（継続）』。", "ja_tl": "Limang taon na akong nakatira sa Tokyo (hanggang ngayon).", "options_tl": ["Nakatira ako sa Tokyo nang limang taon (dati).", "Limang taon na akong nakatira sa Tokyo (hanggang ngayon).", "Titira ako sa Tokyo pagkalipas ng limang taon."], "tip_tl": "'have + past participle + for ~' ay 'patuloy na ginagawa mula noon hanggang ngayon (continuity)'."}, {"id": "u07_q02", "unit": 7, "en": "Have you ever been to Hawaii?", "correct": 0, "chunks": ["Have you ever", "been to", "Hawaii?"], "ja_ja": "ハワイに行ったことはありますか？", "options_ja": ["ハワイに行ったことはありますか？", "今ハワイに行っていますか？", "ハワイに行く予定はありますか？"], "tip_ja": "Have you ever been to ~ ? は『今までに〜へ行ったことがあるか（経験）』の鉄板表現。", "ja_tl": "Nakapunta ka na ba sa Hawaii?", "options_tl": ["Nakapunta ka na ba sa Hawaii?", "Nasa Hawaii ka ba ngayon?", "May plano ka bang pumunta sa Hawaii?"], "tip_tl": "'Have you ever been to ~?' ay ang klasikong pattern para itanong kung may karanasan nang pumunta."}, {"id": "u07_q03", "unit": 7, "en": "She has already finished her homework.", "correct": 0, "chunks": ["She has already", "finished", "her homework."], "ja_ja": "彼女はすでに宿題を終わらせました。", "options_ja": ["彼女はすでに宿題を終わらせました。", "彼女はまだ宿題を終わらせていません。", "彼女はちょうど宿題を始めたところです。"], "tip_ja": "has + already + 過去分詞 で『すでに〜し終えた（完了）』。", "ja_tl": "Natapos na niya ang homework niya.", "options_tl": ["Natapos na niya ang homework niya.", "Hindi pa niya natatapos ang homework niya.", "Bago lang niya sinimulan ang homework niya."], "tip_tl": "'has + already + past participle' ay 'natapos na (completion)'."}, {"id": "u07_q04", "unit": 7, "en": "I have lost my key, so I can't enter the house.", "correct": 0, "chunks": ["I have lost my key,", "so I can't", "enter the house."], "ja_ja": "鍵をなくしてしまったので、家に入れません。", "options_ja": ["鍵をなくしてしまったので、家に入れません。", "鍵を探しているので、家に入れません。", "鍵を家に忘れてきてしまいました。"], "tip_ja": "単なる過去形と違い『今も鍵がない状態が続いている』ニュアンスを含みます。", "ja_tl": "Nawala ang susi ko, kaya hindi ako makapasok sa bahay.", "options_tl": ["Nawala ang susi ko, kaya hindi ako makapasok sa bahay.", "Hinahanap ko ang susi ko, kaya hindi ako makapasok sa bahay.", "Naiwan ko ang susi ko sa bahay."], "tip_tl": "Iba ito sa simpleng past tense — ipinahihiwatig na hanggang ngayon ay wala pa ring susi."}, {"id": "u07_q05", "unit": 7, "en": "He has known Ken since they were children.", "correct": 0, "chunks": ["He has known Ken", "since they were", "children."], "ja_ja": "彼は子供の頃からケンを知っています。", "options_ja": ["彼は子供の頃からケンを知っています。", "彼は子供の頃ケンと遊んでいました。", "彼はケンと子供の頃に知り合いました。"], "tip_ja": "since ~（〜以来ずっと）は現在完了形（継続）とセットで使います。", "ja_tl": "Kilala niya si Ken mula pagkabata pa nila.", "options_tl": ["Kilala niya si Ken mula pagkabata pa nila.", "Naglaro sila ni Ken noong bata pa sila.", "Nagkakilala sila ni Ken noong bata pa sila."], "tip_tl": "Ang 'since ~' (mula noong ~) ay palaging kasama ng present perfect (continuity)."}, {"id": "u07_q06", "unit": 7, "en": "They have not arrived yet.", "correct": 0, "chunks": ["They have not", "arrived", "yet."], "ja_ja": "彼らはまだ到着していません。", "options_ja": ["彼らはまだ到着していません。", "彼らはもう到着しましたか？", "彼らはまもなく到着するでしょう。"], "tip_ja": "否定文 + yet で『まだ〜していない（完了の否定）』。", "ja_tl": "Hindi pa sila dumarating.", "options_tl": ["Hindi pa sila dumarating.", "Dumating na ba sila?", "Malapit na silang dumating."], "tip_tl": "'negative + yet' ay 'hindi pa nagagawa (negatibong completion)'."}, {"id": "u07_q07", "unit": 7, "en": "How long have you studied English?", "correct": 0, "chunks": ["How long", "have you", "studied English?"], "ja_ja": "どのくらいの間、英語を勉強していますか？", "options_ja": ["どのくらいの間、英語を勉強していますか？", "いつ英語の勉強を始めましたか？", "なぜ英語を勉強しているのですか？"], "tip_ja": "期間を問う How long + have you + 過去分詞？『どのくらい〜していますか？』。", "ja_tl": "Gaano na katagal kang nag-aaral ng English?", "options_tl": ["Gaano na katagal kang nag-aaral ng English?", "Kailan ka nagsimulang mag-aral ng English?", "Bakit ka nag-aaral ng English?"], "tip_tl": "'How long + have you + past participle?' ay 'gaano katagal na ang ~?'."}, {"id": "u07_q08", "unit": 7, "en": "I have just eaten lunch.", "correct": 0, "chunks": ["I have just", "eaten", "lunch."], "ja_ja": "ちょうど昼食を食べたところです。", "options_ja": ["ちょうど昼食を食べたところです。", "もうすぐ昼食を食べるところです。", "まだ昼食を食べていません。"], "tip_ja": "have + just + 過去分詞 で『たった今〜したばかりだ』。", "ja_tl": "Kakakain ko lang ng lunch.", "options_tl": ["Kakakain ko lang ng lunch.", "Malapit na akong kumain ng lunch.", "Hindi pa ako kumakain ng lunch."], "tip_tl": "'have + just + past participle' ay 'kakagawa lang'."}, {"id": "u07_q09", "unit": 7, "en": "Has he ever played golf before?", "correct": 0, "chunks": ["Has he ever", "played golf", "before?"], "ja_ja": "彼は以前にゴルフをしたことがありますか？", "options_ja": ["彼は以前にゴルフをしたことがありますか？", "彼はよくゴルフをしますか？", "彼は以前ゴルフをしていましたか？"], "tip_ja": "主語が He の場合は Has he ever + 過去分詞...？ になります。", "ja_tl": "Nakapaglaro na ba siya ng golf dati?", "options_tl": ["Nakapaglaro na ba siya ng golf dati?", "Madalas ba siyang maglaro ng golf?", "Naglaro ba siya ng golf dati?"], "tip_tl": "Kapag ang subject ay He, ang pattern ay 'Has he ever + past participle...?'."}, {"id": "u07_q10", "unit": 7, "en": "We have known each other for a long time.", "correct": 0, "chunks": ["We have known", "each other", "for a long time."], "ja_ja": "私たちは長い間お互いを知っています。", "options_ja": ["私たちは長い間お互いを知っています。", "私たちは昔知り合いでした。", "私たちは久しぶりに会いました。"], "tip_ja": "for a long time（長い間）も継続を表すキーワードです。", "ja_tl": "Matagal na kaming magkakilala.", "options_tl": ["Matagal na kaming magkakilala.", "Magkakilala kami noon.", "Matagal na kaming hindi nagkikita."], "tip_tl": "Ang 'for a long time' (matagal na) ay senyales din ng continuity."}, {"id": "u07_q11", "unit": 7, "en": "She has gone to Paris.", "correct": 1, "chunks": ["She has gone", "to Paris."], "ja_ja": "彼女はパリに行ってしまった（今ここにいない）。", "options_ja": ["彼女はパリに行ったことがある。", "彼女はパリに行ってしまった（今ここにいない）。", "彼女はパリに行く予定です。"], "tip_ja": "has gone to は『行ってしまって（結果ここにはいない）』。been to（行った経験がある）との違いに注意！", "ja_tl": "Nagpunta siya sa Paris (kaya wala siya rito ngayon).", "options_tl": ["Nakapunta na siya sa Paris (karanasan).", "Nagpunta siya sa Paris (kaya wala siya rito ngayon).", "May plano siyang pumunta sa Paris."], "tip_tl": "'has gone to' ay 'nagpunta at hindi na naririto (resulta)'. Iba ito sa 'been to' (may karanasang pumunta)!"}, {"id": "u07_q12", "unit": 7, "en": "I haven't seen him recently.", "correct": 0, "chunks": ["I haven't seen", "him", "recently."], "ja_ja": "最近彼に会っていません。", "options_ja": ["最近彼に会っていません。", "先日彼に会いました。", "最近彼によく会います。"], "tip_ja": "recently（最近）も現在完了形とよく一緒に使われます。", "ja_tl": "Hindi ko pa siya nakikita kamakailan.", "options_tl": ["Hindi ko pa siya nakikita kamakailan.", "Nakita ko siya kamakailan.", "Madalas ko siyang makita kamakailan."], "tip_tl": "Ang 'recently' (kamakailan) ay madalas ding kasama ng present perfect."}, {"id": "u08_q01", "unit": 8, "en": "I have a friend who lives in Canada.", "correct": 0, "chunks": ["I have a friend", "who lives", "in Canada."], "ja_ja": "私にはカナダに住んでいる友達がいます。", "options_ja": ["私にはカナダに住んでいる友達がいます。", "私にはカナダに行ったことがある友達がいます。", "私は友達と一緒にカナダに住んでいます。"], "tip_ja": "人を説明するときは関係代名詞 who を使って後ろから説明を加えます。", "ja_tl": "May kaibigan akong nakatira sa Canada.", "options_tl": ["May kaibigan akong nakatira sa Canada.", "May kaibigan akong nakapunta na sa Canada.", "Nakatira ako sa Canada kasama ang kaibigan ko."], "tip_tl": "Kapag ipinaliliwanag ang isang tao, gamitin ang relative pronoun na 'who' para magdagdag ng paglalarawan."}, {"id": "u08_q02", "unit": 8, "en": "This is the book which I bought yesterday.", "correct": 0, "chunks": ["This is the book", "which I bought", "yesterday."], "ja_ja": "これは私が昨日買った本です。", "options_ja": ["これは私が昨日買った本です。", "これは私が昨日読んだ本です。", "この本を昨日買いました。"], "tip_ja": "物（book）を説明するときは which または that を使います。", "ja_tl": "Ito ang librong binili ko kahapon.", "options_tl": ["Ito ang librong binili ko kahapon.", "Ito ang librong binasa ko kahapon.", "Binili ko ang librong ito kahapon."], "tip_tl": "Kapag ipinaliliwanag ang isang bagay (book), gamitin ang 'which' o 'that'."}, {"id": "u08_q03", "unit": 8, "en": "The girl who is playing the piano is Sally.", "correct": 0, "chunks": ["The girl", "who is playing the piano", "is Sally."], "ja_ja": "ピアノを弾いている少女はサリーです。", "options_ja": ["ピアノを弾いている少女はサリーです。", "サリーはピアノを弾くのが得意です。", "サリーという少女がピアノを弾いています。"], "tip_ja": "The girl [who is...] is Sally. と主語を関係代名詞節が修飾する構造。", "ja_tl": "Si Sally ang batang babaeng tumutugtog ng piano.", "options_tl": ["Si Sally ang batang babaeng tumutugtog ng piano.", "Magaling tumugtog ng piano si Sally.", "May batang babaeng si Sally na tumutugtog ng piano."], "tip_tl": "Ang istraktura ay 'The girl [who is...] is Sally' kung saan ipinaliliwanag ng relative clause ang subject."}, {"id": "u08_q04", "unit": 8, "en": "I know a restaurant that serves great pasta.", "correct": 0, "chunks": ["I know a restaurant", "that serves", "great pasta."], "ja_ja": "美味しいパスタを出すレストランを知っています。", "options_ja": ["美味しいパスタを出すレストランを知っています。", "そのレストランで美味しいパスタを食べました。", "パスタが美味しいレストランに行きたいです。"], "tip_ja": "that は人にも物にも使える便利な関係代名詞です。", "ja_tl": "May kilala akong restawran na may masarap na pasta.", "options_tl": ["May kilala akong restawran na may masarap na pasta.", "Kumain ako ng masarap na pasta sa restawrang iyon.", "Gusto kong pumunta sa restawran na may masarap na pasta."], "tip_tl": "Ang 'that' ay maginhawang relative pronoun na pwedeng gamitin sa tao at bagay."}, {"id": "u08_q05", "unit": 8, "en": "The man who talked to you is my uncle.", "correct": 0, "chunks": ["The man", "who talked to you", "is my uncle."], "ja_ja": "あなたに話しかけていた男性は私の叔父です。", "options_ja": ["あなたに話しかけていた男性は私の叔父です。", "私の叔父があなたに話しかけたがっています。", "私の叔父は男性と話していました。"], "tip_ja": "The man を [who talked to you] が後ろから詳しく説明しています。", "ja_tl": "Ang lalaking kumausap sa'yo ay tiyuhin ko.", "options_tl": ["Ang lalaking kumausap sa'yo ay tiyuhin ko.", "Gustong kausapin ka ng tiyuhin ko.", "Kausap ng tiyuhin ko ang lalaki."], "tip_tl": "'The man' ay pinaliwanag pa ng '[who talked to you]'."}, {"id": "u08_q06", "unit": 8, "en": "Look at the dog that is running in the park.", "correct": 0, "chunks": ["Look at the dog", "that is running", "in the park."], "ja_ja": "公園を走っている犬を見てごらん。", "options_ja": ["公園を走っている犬を見てごらん。", "公園で犬を走らせましょう。", "公園に犬が走って行きました。"], "tip_ja": "動植物・物には that / which を使って後ろから修飾。", "ja_tl": "Tingnan mo ang asong tumatakbo sa parke.", "options_tl": ["Tingnan mo ang asong tumatakbo sa parke.", "Patakbuhin natin ang aso sa parke.", "May asong tumakbo papunta sa parke."], "tip_tl": "Para sa hayop o bagay, gamitin ang 'that' o 'which' para magdagdag ng paglalarawan."}, {"id": "u08_q07", "unit": 8, "en": "He showed me a photo which was taken in Hawaii.", "correct": 0, "chunks": ["He showed me a photo", "which was taken", "in Hawaii."], "ja_ja": "彼はハワイで撮られた写真を見せてくれました。", "options_ja": ["彼はハワイで撮られた写真を見せてくれました。", "彼はハワイでたくさん写真を撮りました。", "私は彼にハワイの写真を見せてもらいました。"], "tip_ja": "photo [which was taken...] 写真＋『ハワイで撮られた』。", "ja_tl": "Ipinakita niya sa akin ang litratong kinuha sa Hawaii.", "options_tl": ["Ipinakita niya sa akin ang litratong kinuha sa Hawaii.", "Maraming litrato ang kinuha niya sa Hawaii.", "Ipinakita ko sa kanya ang litrato ng Hawaii."], "tip_tl": "'photo [which was taken...]' — litrato + 'kinuha sa Hawaii'."}, {"id": "u08_q08", "unit": 8, "en": "Is there anyone who can speak French here?", "correct": 0, "chunks": ["Is there anyone", "who can speak French", "here?"], "ja_ja": "ここでフランス語を話せる人はいますか？", "options_ja": ["ここでフランス語を話せる人はいますか？", "あなたはフランス語を話すことができますか？", "フランス語を話す人を知っていますか？"], "tip_ja": "anyone [who can...] で『〜できる人』。", "ja_tl": "May tao ba rito na marunong mag-French?", "options_tl": ["May tao ba rito na marunong mag-French?", "Marunong ka ba mag-French?", "May kilala ka bang taong marunong mag-French?"], "tip_tl": "'anyone [who can...]' ay 'sinumang marunong ~'."}, {"id": "u08_q09", "unit": 8, "en": "The movie that we watched last night was scary.", "correct": 0, "chunks": ["The movie", "that we watched last night", "was scary."], "ja_ja": "昨日の夜私たちが観た映画は怖かった。", "options_ja": ["昨日の夜私たちが観た映画は怖かった。", "昨日の夜は怖い映画を観に行きました。", "映画を観た後、昨日の夜は怖くなりました。"], "tip_ja": "The movie [that we watched...] 映画＋『私たちが観た』。", "ja_tl": "Nakakatakot ang pelikulang napanood namin kagabi.", "options_tl": ["Nakakatakot ang pelikulang napanood namin kagabi.", "Nanood kami ng nakakatakot na pelikula kagabi.", "Naging nakakatakot ang kagabi pagkatapos manood ng pelikula."], "tip_tl": "'The movie [that we watched...]' — pelikula + 'napanood namin'."}, {"id": "u08_q10", "unit": 8, "en": "I lost the watch which my father gave me.", "correct": 0, "chunks": ["I lost the watch", "which my father", "gave me."], "ja_ja": "父がくれた腕時計をなくしてしまいました。", "options_ja": ["父がくれた腕時計をなくしてしまいました。", "父に新しい腕時計を買ってもらいました。", "父の腕時計を借りてなくしました。"], "tip_ja": "the watch [which my father gave me] 時計＋『父が私にくれた』。", "ja_tl": "Nawala ang relong ibinigay sa akin ng tatay ko.", "options_tl": ["Nawala ang relong ibinigay sa akin ng tatay ko.", "Binilhan ako ng tatay ko ng bagong relo.", "Hiniram ko ang relo ng tatay ko at nawala ito."], "tip_tl": "'the watch [which my father gave me]' — relo + 'ibinigay sa akin ng tatay ko'."}, {"id": "u08_q11", "unit": 8, "en": "A teacher who teaches English well is popular.", "correct": 0, "chunks": ["A teacher", "who teaches English well", "is popular."], "ja_ja": "英語を教えるのが上手な先生は人気があります。", "options_ja": ["英語を教えるのが上手な先生は人気があります。", "人気の先生に英語を教えてもらいたいです。", "英語の先生はみんな人気があります。"], "tip_ja": "主語 A teacher を [who ...] で補足説明しています。", "ja_tl": "Sikat ang gurong magaling magturo ng English.", "options_tl": ["Sikat ang gurong magaling magturo ng English.", "Gusto kong turuan ako ng sikat na guro.", "Lahat ng guro ng English ay sikat."], "tip_tl": "Ang subject na 'A teacher' ay dinagdagan ng paglalarawan sa pamamagitan ng '[who ...]'."}, {"id": "u08_q12", "unit": 8, "en": "Where is the letter that arrived this morning?", "correct": 0, "chunks": ["Where is the letter", "that arrived", "this morning?"], "ja_ja": "今朝届いた手紙はどこにありますか？", "options_ja": ["今朝届いた手紙はどこにありますか？", "今朝手紙を出しましたか？", "手紙は今朝届きましたか？"], "tip_ja": "the letter [that arrived this morning] 手紙＋『今朝届いた』。", "ja_tl": "Nasaan ang sulat na dumating kaninang umaga?", "options_tl": ["Nasaan ang sulat na dumating kaninang umaga?", "Nagpadala ka ba ng sulat kaninang umaga?", "Dumating ba ang sulat kaninang umaga?"], "tip_tl": "'the letter [that arrived this morning]' — sulat + 'dumating kaninang umaga'."}, {"id": "u09_q01", "unit": 9, "en": "Tom is taller than Ken.", "correct": 0, "chunks": ["Tom is", "taller", "than Ken."], "ja_ja": "トムはケンよりも背が高いです。", "options_ja": ["トムはケンよりも背が高いです。", "ケンはトムよりも背が高いです。", "トムとケンは同じくらいの背高さです。"], "tip_ja": "比較級 -er + than ~ で『〜よりも…だ』。", "ja_tl": "Mas matangkad si Tom kaysa kay Ken.", "options_tl": ["Mas matangkad si Tom kaysa kay Ken.", "Mas matangkad si Ken kaysa kay Tom.", "Magkasing-tangkad sina Tom at Ken."], "tip_tl": "Comparative -er + than ~ ay 'mas ~ kaysa sa ~'."}, {"id": "u09_q02", "unit": 9, "en": "This question is more difficult than that one.", "correct": 0, "chunks": ["This question is", "more difficult", "than that one."], "ja_ja": "この問題はあの問題よりも難しいです。", "options_ja": ["この問題はあの問題よりも難しいです。", "あの問題はこの問題よりも難しいです。", "どちらの問題も同じくらい難しいです。"], "tip_ja": "長い単語（difficult など）の比較級は more を前に置きます。", "ja_tl": "Mas mahirap ang tanong na ito kaysa sa isang iyon.", "options_tl": ["Mas mahirap ang tanong na ito kaysa sa isang iyon.", "Mas mahirap ang tanong na iyon kaysa sa isang ito.", "Pareho lang kahirap ang dalawang tanong."], "tip_tl": "Sa mahahabang salita (difficult), ilagay ang 'more' bago ang salita para sa comparative."}, {"id": "u09_q03", "unit": 9, "en": "Mt. Fuji is the highest mountain in Japan.", "correct": 0, "chunks": ["Mt. Fuji is", "the highest mountain", "in Japan."], "ja_ja": "富士山は日本で最も高い山です。", "options_ja": ["富士山は日本で最も高い山です。", "富士山は世界で最も高い山です。", "富士山は日本でとても高い山です。"], "tip_ja": "the + 最上級(-est) + in [範囲] で『〜で最も…だ』。", "ja_tl": "Ang Mt. Fuji ang pinakamataas na bundok sa Japan.", "options_tl": ["Ang Mt. Fuji ang pinakamataas na bundok sa Japan.", "Ang Mt. Fuji ang pinakamataas na bundok sa mundo.", "Ang Mt. Fuji ay napakataas na bundok sa Japan."], "tip_tl": "'the + superlative(-est) + in [saklaw]' ay 'pinaka~ sa buong ~'."}, {"id": "u09_q04", "unit": 9, "en": "I am as busy as my boss today.", "correct": 0, "chunks": ["I am", "as busy as", "my boss today."], "ja_ja": "今日は上司と同じくらい忙しいです。", "options_ja": ["今日は上司と同じくらい忙しいです。", "今日は上司よりも忙しいです。", "今日は上司ほど忙しくありません。"], "tip_ja": "as + 原形 + as ~ で『〜と同じくらい…だ』。", "ja_tl": "Kasing-busy ko ang boss ko ngayon.", "options_tl": ["Kasing-busy ko ang boss ko ngayon.", "Mas busy ako kaysa sa boss ko ngayon.", "Hindi ako kasing-busy ng boss ko ngayon."], "tip_tl": "'as + base form + as ~' ay 'kasing~ ng ~'."}, {"id": "u09_q05", "unit": 9, "en": "English is easier for me than math.", "correct": 0, "chunks": ["English is", "easier for me", "than math."], "ja_ja": "私にとって英語は数学より簡単です。", "options_ja": ["私にとって英語は数学より簡単です。", "私にとって数学は英語より簡単です。", "私にとって英語と数学は同じくらい簡単です。"], "tip_ja": "easy の比較級は y を i に変えて -er (easier)。", "ja_tl": "Mas madali para sa akin ang English kaysa Math.", "options_tl": ["Mas madali para sa akin ang English kaysa Math.", "Mas madali para sa akin ang Math kaysa English.", "Pareho lang kadaling English at Math para sa akin."], "tip_tl": "Ang comparative ng 'easy' ay pinapalitan ang y ng i tapos -er (easier)."}, {"id": "u09_q06", "unit": 9, "en": "Who is the fastest runner in your class?", "correct": 0, "chunks": ["Who is", "the fastest runner", "in your class?"], "ja_ja": "クラスで一番足が速い走者は誰ですか？", "options_ja": ["クラスで一番足が速い走者は誰ですか？", "クラスで誰が足が速いですか？", "クラスで誰より足が速いですか？"], "tip_ja": "fast の最上級 the fastest。", "ja_tl": "Sino ang pinakamabilis tumakbo sa klase mo?", "options_tl": ["Sino ang pinakamabilis tumakbo sa klase mo?", "Sino ang mabilis tumakbo sa klase mo?", "Sino ang mas mabilis tumakbo kaysa sa iyo?"], "tip_tl": "Ang superlative ng 'fast' ay 'the fastest'."}, {"id": "u09_q07", "unit": 9, "en": "This computer is not as expensive as that one.", "correct": 0, "chunks": ["This computer is", "not as expensive as", "that one."], "ja_ja": "このパソコンはあのパソコンほど高価ではありません。", "options_ja": ["このパソコンはあのパソコンほど高価ではありません。", "このパソコンはあのパソコンより高価です。", "このパソコンとあのパソコンは同じ値段です。"], "tip_ja": "not as ... as ~ で『〜ほど…ではない』。", "ja_tl": "Hindi kasing-mahal nitong kompyuter ang isang iyon.", "options_tl": ["Hindi kasing-mahal nitong kompyuter ang isang iyon.", "Mas mahal ang kompyuter na ito kaysa doon.", "Magkasing-presyo ang dalawang kompyuter."], "tip_tl": "'not as ... as ~' ay 'hindi kasing~ ng ~'."}, {"id": "u09_q08", "unit": 9, "en": "Health is more important than money.", "correct": 0, "chunks": ["Health is", "more important", "than money."], "ja_ja": "健康は試算（お金）よりも大切です。", "options_ja": ["健康はお金よりも大切です。", "お金は健康よりも大切です。", "健康とお金は同じくらい大切です。"], "tip_ja": "important の比較級は more important。", "ja_tl": "Mas mahalaga ang kalusugan kaysa pera.", "options_tl": ["Mas mahalaga ang kalusugan kaysa pera.", "Mas mahalaga ang pera kaysa kalusugan.", "Magkasing-halaga ang kalusugan at pera."], "tip_tl": "Ang comparative ng 'important' ay 'more important'."}, {"id": "u09_q09", "unit": 9, "en": "She speaks English better than I do.", "correct": 0, "chunks": ["She speaks English", "better than", "I do."], "ja_ja": "彼女は私よりも英語をうまく話します。", "options_ja": ["彼女は私よりも英語をうまく話します。", "私は彼女よりも英語をうまく話します。", "彼女と私は同じくらい英語を話せます。"], "tip_ja": "well（うまく）の比較級は不規則変化の better です。", "ja_tl": "Mas magaling siyang mag-English kaysa sa akin.", "options_tl": ["Mas magaling siyang mag-English kaysa sa akin.", "Mas magaling akong mag-English kaysa sa kanya.", "Magkasinggaling kami mag-English."], "tip_tl": "Ang comparative ng 'well' (mahusay) ay irregular — 'better'."}, {"id": "u09_q10", "unit": 9, "en": "Russia is the largest country in the world.", "correct": 0, "chunks": ["Russia is", "the largest country", "in the world."], "ja_ja": "ロシアは世界で最も大きい国です。", "options_ja": ["ロシアは世界で最も大きい国です。", "ロシアは世界で2番目に大きい国です。", "ロシアはとても大きい国です。"], "tip_ja": "large の最上級は largest。", "ja_tl": "Russia ang pinakamalaking bansa sa mundo.", "options_tl": ["Russia ang pinakamalaking bansa sa mundo.", "Russia ang pangalawang pinakamalaking bansa sa mundo.", "Napakalaking bansa ng Russia."], "tip_tl": "Ang superlative ng 'large' ay 'largest'."}, {"id": "u09_q11", "unit": 9, "en": "Today is hotter than yesterday.", "correct": 0, "chunks": ["Today is", "hotter than", "yesterday."], "ja_ja": "今日は昨日よりも暑いです。", "options_ja": ["今日は昨日よりも暑いです。", "今日は昨日と同じくらい暑いです。", "昨日は今日よりも暑かったです。"], "tip_ja": "hot の比較級は t を重ねて hotter。", "ja_tl": "Mas mainit ngayon kaysa kahapon.", "options_tl": ["Mas mainit ngayon kaysa kahapon.", "Kasingtinit ngayon at kahapon.", "Mas mainit kahapon kaysa ngayon."], "tip_tl": "Ang comparative ng 'hot' ay dinodoble ang huling letra: 'hotter'."}, {"id": "u09_q12", "unit": 9, "en": "This is the most interesting movie I've ever seen.", "correct": 0, "chunks": ["This is", "the most interesting movie", "I've ever seen."], "ja_ja": "これは私が今までに見た中で最も面白い映画です。", "options_ja": ["これは私が今までに見た中で最も面白い映画です。", "これは私が今までに見た中で一番怖い映画です。", "この映画は前に見た映画より面白かったです。"], "tip_ja": "interesting の最上級は the most interesting。", "ja_tl": "Ito ang pinaka-kawili-wiling pelikulang napanood ko.", "options_tl": ["Ito ang pinaka-kawili-wiling pelikulang napanood ko.", "Ito ang pinaka-kakila-kilabot na pelikulang napanood ko.", "Mas kawili-wili ang pelikulang ito kaysa dati kong napanood."], "tip_tl": "Ang superlative ng 'interesting' ay 'the most interesting'."}, {"id": "u10_q01", "unit": 10, "en": "How long does it take to get to the station?", "correct": 0, "chunks": ["How long", "does it take", "to get to the station?"], "ja_ja": "駅に着くまでどのくらい時間がかかりますか？", "options_ja": ["駅に着くまでどのくらい時間がかかりますか？", "駅までどうやって行けばいいですか？", "駅までどのくらいの距離がありますか？"], "tip_ja": "How long does it take to ~ ? は所要時間を尋ねる超必須フレーズ！", "ja_tl": "Gaano katagal bago makarating sa istasyon?", "options_tl": ["Gaano katagal bago makarating sa istasyon?", "Paano makakarating sa istasyon?", "Gaano kalayo ang istasyon?"], "tip_tl": "Ang 'How long does it take to ~?' ay napaka-importanteng tanong tungkol sa tagal ng oras."}, {"id": "u10_q02", "unit": 10, "en": "It takes about 10 minutes on foot.", "correct": 0, "chunks": ["It takes", "about 10 minutes", "on foot."], "ja_ja": "徒歩で約10分かかります。", "options_ja": ["徒歩で約10分かかります。", "車で10分くらいです。", "10分後に電車が出ます。"], "tip_ja": "It takes + 時間 + on foot (徒歩で) / by car (車で)。", "ja_tl": "Mga 10 minuto kung lalakarin.", "options_tl": ["Mga 10 minuto kung lalakarin.", "Mga 10 minuto kung sasakyan.", "Aalis ang tren pagkalipas ng 10 minuto."], "tip_tl": "'It takes + oras + on foot (paglalakad) / by car (pagsakay ng kotse)'."}, {"id": "u10_q03", "unit": 10, "en": "What's wrong with you?", "correct": 0, "chunks": ["What's wrong", "with you?"], "ja_ja": "どうしたの？（体調や様子が変なとき）", "options_ja": ["どうしたの？（何かあったの？）", "何が好きなんですか？", "どこに行きたいですか？"], "tip_ja": "相手の様子がおかしい時『どうしたの？大丈夫？』と気遣う表現。", "ja_tl": "Ano'ng nangyari sa'yo? (may kakaiba sa kalagayan)", "options_tl": ["Ano'ng nangyari sa'yo? (may kakaiba sa kalagayan)", "Ano ang gusto mo?", "Saan ka gustong pumunta?"], "tip_tl": "Ginagamit ito kapag kakaiba ang itsura ng kausap — 'may problema ba, okay ka lang?'."}, {"id": "u10_q04", "unit": 10, "en": "Sounds like a great idea!", "correct": 0, "chunks": ["Sounds like", "a great idea!"], "ja_ja": "素晴らしいアイデアだね！（いいね！）", "options_ja": ["素晴らしいアイデアだね！", "それはちょっと難しそうだね。", "本当にそう言ったの？"], "tip_ja": "相手の提案に対して『それいいね！』と相づちを打つ時の定番。", "ja_tl": "Ang galing ng ideyang iyan!", "options_tl": ["Ang galing ng ideyang iyan!", "Mukhang medyo mahirap iyan.", "Totoo bang sinabi mo iyan?"], "tip_tl": "Karaniwang sagot sa mungkahi ng iba — 'ang galing niyan!'."}, {"id": "u10_q05", "unit": 10, "en": "Could you tell me how to get to the museum?", "correct": 0, "chunks": ["Could you tell me", "how to get to", "the museum?"], "ja_ja": "博物館への行き方を教えていただけますか？", "options_ja": ["博物館への行き方を教えていただけますか？", "博物館は何時に開きますか？", "博物館のチケットはどこで買えますか？"], "tip_ja": "how to get to ~ で『〜への行き方』。道案内の基本。", "ja_tl": "Pwede mo bang sabihin kung paano makarating sa museo?", "options_tl": ["Pwede mo bang sabihin kung paano makarating sa museo?", "Anong oras magbubukas ang museo?", "Saan makakabili ng tiket sa museo?"], "tip_tl": "'how to get to ~' ay 'kung paano makakarating sa ~'. Basic sa pagtatanong ng direksyon."}, {"id": "u10_q06", "unit": 10, "en": "It's beautiful today, isn't it?", "correct": 0, "chunks": ["It's beautiful today,", "isn't it?"], "ja_ja": "今日はいい天気ですね？（共感を求める）", "options_ja": ["今日はいい天気ですね？", "今日は雨が降りそうですね？", "今日は何をする予定ですか？"], "tip_ja": "付加疑問文（, isn't it?）。『〜ですよね？』と同意を求めます。", "ja_tl": "Ang ganda ng panahon ngayon, hindi ba?", "options_tl": ["Ang ganda ng panahon ngayon, hindi ba?", "Mukhang uulan ngayon, hindi ba?", "Ano ang plano mo ngayon?"], "tip_tl": "Ang tag question (, isn't it?) ay 'di ba, tama ba' — humihingi ng pagsang-ayon."}, {"id": "u10_q07", "unit": 10, "en": "Why don't we take a break for a while?", "correct": 0, "chunks": ["Why don't we", "take a break", "for a while?"], "ja_ja": "少し休憩しませんか？", "options_ja": ["少し休憩しませんか？", "なぜ休憩しないのですか？", "いつまで休憩しますか？"], "tip_ja": "Why don't we ~ ? は『（一緒に）〜しませんか？』という爽やかな提案。", "ja_tl": "Bakit hindi tayo magpahinga saglit?", "options_tl": ["Bakit hindi tayo magpahinga saglit?", "Bakit hindi kayo nagpapahinga?", "Hanggang kailan tayo magpapahinga?"], "tip_tl": "'Why don't we ~?' ay malumanay na paanyaya — 'gawin natin ba ang ~?'."}, {"id": "u10_q08", "unit": 10, "en": "I have no idea what he is talking about.", "correct": 0, "chunks": ["I have no idea", "what he is", "talking about."], "ja_ja": "彼が何について話しているのかさっぱり分かりません。", "options_ja": ["彼が何について話しているのかさっぱり分かりません。", "彼が話していることはとても面白いです。", "彼に何を話せばいいか分かりません。"], "tip_ja": "I have no idea = I don't know より強い『全く分からない』。", "ja_tl": "Hindi ko talaga alam kung ano ang pinagsasabi niya.", "options_tl": ["Hindi ko talaga alam kung ano ang pinagsasabi niya.", "Napakainteresante ng pinagsasabi niya.", "Hindi ko alam ang isasagot sa kanya."], "tip_tl": "'I have no idea' ay mas malakas na 'hindi ko talaga alam' kaysa sa 'I don't know'."}, {"id": "u10_q09", "unit": 10, "en": "How about eating out tonight?", "correct": 0, "chunks": ["How about", "eating out", "tonight?"], "ja_ja": "今夜、外食するのはどうですか？", "options_ja": ["今夜、外食するのはどうですか？", "今夜は何を食べたいですか？", "今夜は家で食べましょうか？"], "tip_ja": "How about + -ing ? で『〜するのはいかがですか？』。", "ja_tl": "Kumain na lang ba tayo sa labas mamayang gabi?", "options_tl": ["Kumain na lang ba tayo sa labas mamayang gabi?", "Ano ang gusto mong kainin mamayang gabi?", "Kumain na lang ba tayo sa bahay mamayang gabi?"], "tip_tl": "'How about + -ing?' ay 'ano sa palagay mo kung ~?'."}, {"id": "u10_q10", "unit": 10, "en": "Never mind. It's not a big deal.", "correct": 0, "chunks": ["Never mind.", "It's not", "a big deal."], "ja_ja": "気にしないで。たいしたことじゃないから。", "options_ja": ["気にしないで。たいしたことじゃないから。", "無理しないで。時間がかかるから。", "気を付けて。危ないから。"], "tip_ja": "謝られたときなどに『気にしないで、大丈夫だよ！』と返すフレーズ。", "ja_tl": "Wag mo nang alalahanin. Hindi naman malaking bagay iyon.", "options_tl": ["Wag mo nang alalahanin. Hindi naman malaking bagay iyon.", "Wag ka nang magsumikap. Matagal iyon.", "Mag-ingat ka. Delikado iyon."], "tip_tl": "Kapag may humihingi ng paumanhin, ito ang sagot na 'okay lang iyan, wag mo nang alalahanin!'."}, {"id": "u10_q11", "unit": 10, "en": "What do you mean by that?", "correct": 0, "chunks": ["What do you mean", "by that?"], "ja_ja": "それはどういう意味ですか？", "options_ja": ["それはどういう意味ですか？", "それについてどう思いますか？", "それをもう一度言ってもらえますか？"], "tip_ja": "相手の発言の意図を確認する『それってどういうこと？』。", "ja_tl": "Ano'ng ibig mong sabihin?", "options_tl": ["Ano'ng ibig mong sabihin?", "Ano sa palagay mo tungkol dito?", "Pwede mo bang ulitin iyon?"], "tip_tl": "Ito ang paraan para linawin ang gustong ipahiwatig ng kausap — 'ano ba talaga ibig mong sabihin?'."}, {"id": "u10_q12", "unit": 10, "en": "I'm looking forward to seeing you soon.", "correct": 0, "chunks": ["I'm looking forward to", "seeing you", "soon."], "ja_ja": "すぐにお会いできるのを楽しみにしています。", "options_ja": ["すぐにお会いできるのを楽しみにしています。", "すぐにお会いできて嬉しかったです。", "近いうちにお会いできるといいですね。"], "tip_ja": "look forward to + -ing で『〜するのを楽しみに待つ』。", "ja_tl": "Inaabangan kong makita ka sa lalong madaling panahon.", "options_tl": ["Inaabangan kong makita ka sa lalong madaling panahon.", "Natuwa akong makita ka kanina.", "Sana magkita tayo sa lalong madaling panahon."], "tip_tl": "'look forward to + -ing' ay 'inaabangan ang pagdating ng ~'."}];
+
+const UNIT_META = [
+  {n:1,  theme:{ja:"be動詞 vs 一般動詞", tl:"Be-Verb kumpara sa Regular na Verb"},           desc:{ja:"am/is/are と do/does の使い分け", tl:"Paggamit ng am/is/are at do/does"}},
+  {n:2,  theme:{ja:"過去形と進行形", tl:"Past Tense at Progressive"},                          desc:{ja:"規則・不規則動詞 / was・were + -ing", tl:"Regular/hindi regular na verb, was/were + -ing"}},
+  {n:3,  theme:{ja:"助動詞のニュアンス", tl:"Kahulugan ng mga Modal Verb"},                    desc:{ja:"can・will・must・should・may", tl:"can, will, must, should, may"}},
+  {n:4,  theme:{ja:"未来表現", tl:"Mga Pahayag sa Hinaharap"},                                 desc:{ja:"be going to と will の使い分け", tl:"be going to kumpara sa will"}},
+  {n:5,  theme:{ja:"不定詞 & 動名詞", tl:"Infinitive at Gerund"},                              desc:{ja:"to do と -ing のイメージ差", tl:"to do kumpara sa -ing"}},
+  {n:6,  theme:{ja:"受け身（受動態）", tl:"Passive Voice"},                                   desc:{ja:"be + 過去分詞の自然な表現", tl:"be + past participle"}},
+  {n:7,  theme:{ja:"現在完了形", tl:"Present Perfect Tense"},                                 desc:{ja:"継続・経験・完了のイメージ化", tl:"continuity, karanasan, completion"}},
+  {n:8,  theme:{ja:"関係代名詞（基礎）", tl:"Relative Pronouns (Batayan)"},                    desc:{ja:"who・which・that の後置修飾", tl:"who, which, that"}},
+  {n:9,  theme:{ja:"比較表現", tl:"Comparative Expressions"},                                 desc:{ja:"as...as / -er・more / -est・most", tl:"as...as / -er, more / -est, most"}},
+  {n:10, theme:{ja:"日常疑問文 & リアル応答", tl:"Pang-araw-araw na Tanong"},                  desc:{ja:"5W1H・付加疑問文・相づち", tl:"5W1H, tag questions, reaksyon"}},
+];
+
+/* ==================== UI STRINGS ==================== */
+const STR = {
+  ja: {
+    brandName: "英語やり直し活字堂", brandSub: "MIDDLE SCHOOL ENGLISH · 120問",
+    heroEyebrow: "NATIVE-REAL · 5ステップ学習法",
+    heroTitle: "中学英語を、<br>体に染み込ませる。",
+    heroDesc: "聞く → 選ぶ → 並べる → 声に出す。1ユニット12問、約3〜5分。全10ユニット・120問で中学英語の型を総復習します。",
+    weakTitle: "弱点克服モード", weakSub: "間違えた問題だけをまとめて解き直す",
+    weakLabel: "弱点克服モード",
+    backBtn: "戻る",
+    backConfirm: "ユニット一覧に戻りますか？進行中の記録は保存されません。",
+    step1Label: "STEP 1 — 音声を聞く",
+    listenHint: "テキストを見ずに、まず耳で聞いてみましょう。<br>ネイティブの自然なスピードとリンキングに集中して。",
+    listenCount: n => `再生回数：${n}`,
+    toStep2Btn: "意味を選ぶ →",
+    step2Label: "STEP 2 — 意味を選ぶ（3択）",
+    step3Label: "STEP 3 — 語順を組み立てる",
+    assemblyPlaceholder: "タップした語順チャンクがここに並びます",
+    assemblyCaption: "意味のカタマリ（チャンク）単位でタップして文を完成させてください",
+    resetChunksBtn: "やり直す",
+    step4Label: "STEP 4 — 音読・シャドーイング",
+    nextQBtn: "声に出して読んだ → 次へ",
+    tipPrefix: "native-real tip：",
+    complete100: "皆伝", completeDefault: "済",
+    completeMeta: (pct,mm,ss) => `正答率 ${pct}%　·　所要時間 ${mm}分${ss}秒`,
+    retryWrongBtn: "この回の弱点を復習する",
+    toHomeBtn: "ユニット一覧に戻る",
+    weakModeLabel: "弱点克服モード",
+    weakModeSuffix: "（弱点のみ）",
+    settingsTitle: "音声設定",
+    speedLabel: "読み上げ速度", voiceLabel: "音声",
+    spdSlow: "ゆっくり", spdNormal: "標準", spdFast: "速い",
+    testVoiceBtn: "▶ テスト再生",
+  },
+  tl: {
+    brandName: "English Reboot Lab", brandSub: "MIDDLE SCHOOL ENGLISH · 120 TANONG",
+    heroEyebrow: "NATIVE-REAL · 5-STEP NA PARAAN",
+    heroTitle: "Balikan ang English<br>mula sa pundasyon.",
+    heroDesc: "Makinig → Pumili → Ayusin → Magsalita. 12 tanong bawat unit, 3-5 minuto lang. 10 unit, 120 tanong para bumalik sa batayan ng English.",
+    weakTitle: "Weak Point Review", weakSub: "Balikan lang ang mga tanong na na-miss mo",
+    weakLabel: "Weak Point Review",
+    backBtn: "Bumalik",
+    backConfirm: "Babalik ka ba sa listahan ng unit? Hindi mase-save ang kasalukuyang progreso.",
+    step1Label: "STEP 1 — Makinig",
+    listenHint: "Huwag munang tingnan ang text — pakinggan muna gamit ang tainga.<br>Pansinin ang natural na bilis at pag-uugnay ng mga salita ng native speaker.",
+    listenCount: n => `Bilang ng pakikinig: ${n}`,
+    toStep2Btn: "Piliin ang kahulugan →",
+    step2Label: "STEP 2 — Piliin ang Kahulugan (3 pagpipilian)",
+    step3Label: "STEP 3 — Ayusin ang Pagkakasunod-sunod",
+    assemblyPlaceholder: "Dito lalabas ang mga chunk na na-tap mo",
+    assemblyCaption: "I-tap ang mga chunk (kumpol ng kahulugan) para makumpleto ang pangungusap",
+    resetChunksBtn: "Ulitin",
+    step4Label: "STEP 4 — Bigkasin nang Malakas (Shadowing)",
+    nextQBtn: "Nabigkas ko na → Susunod",
+    tipPrefix: "native-real tip：",
+    complete100: "PERFECT", completeDefault: "TAPOS",
+    completeMeta: (pct,mm,ss) => `Tama: ${pct}%　·　Oras: ${mm}m ${ss}s`,
+    retryWrongBtn: "Balikan ang mga mali sa round na ito",
+    toHomeBtn: "Bumalik sa listahan ng unit",
+    weakModeLabel: "Weak Point Review",
+    weakModeSuffix: " (mga mali lang)",
+    settingsTitle: "Voice Settings",
+    speedLabel: "Bilis ng Boses", voiceLabel: "Boses",
+    spdSlow: "Mabagal", spdNormal: "Normal", spdFast: "Mabilis",
+    testVoiceBtn: "▶ I-test",
+  }
+};
+
+/* ==================== LANG STATE ==================== */
+let currentLang = localStorage.getItem('eng120_lang') || 'ja';
+
+function T(key, ...args){
+  const v = STR[currentLang][key];
+  return typeof v === 'function' ? v(...args) : v;
+}
+function qField(q, base){
+  // returns q[base+'_ja'] or q[base+'_tl'] depending on currentLang
+  return q[base + '_' + currentLang];
+}
+
+function applyStaticStrings(){
+  document.getElementById('brandName').textContent = T('brandName');
+  document.getElementById('brandSub').textContent = T('brandSub');
+  document.getElementById('heroEyebrow').textContent = T('heroEyebrow');
+  document.getElementById('heroTitle').innerHTML = T('heroTitle');
+  document.getElementById('heroDesc').textContent = T('heroDesc');
+  document.getElementById('weakTitle').textContent = T('weakTitle');
+  document.getElementById('weakSub').textContent = T('weakSub');
+  document.getElementById('headerBackBtn').textContent = T('backBtn');
+  document.getElementById('step1Label').textContent = T('step1Label');
+  document.getElementById('listenHint').innerHTML = T('listenHint');
+  document.getElementById('toStep2Btn').textContent = T('toStep2Btn');
+  document.getElementById('step2Label').textContent = T('step2Label');
+  document.getElementById('step3Label').textContent = T('step3Label');
+  document.getElementById('assemblyCaption').textContent = T('assemblyCaption');
+  document.getElementById('resetChunksBtn').textContent = T('resetChunksBtn');
+  document.getElementById('step4Label').textContent = T('step4Label');
+  document.getElementById('nextQBtn').textContent = T('nextQBtn');
+  document.getElementById('toHomeBtn').textContent = T('toHomeBtn');
+  document.getElementById('retryWrongBtn').textContent = T('retryWrongBtn');
+  document.getElementById('settingsTitle').textContent = T('settingsTitle');
+  document.getElementById('speedLabel').textContent = T('speedLabel');
+  document.getElementById('voiceLabel').textContent = T('voiceLabel');
+  document.getElementById('spdSlow').textContent = T('spdSlow');
+  document.getElementById('spdNormal').textContent = T('spdNormal');
+  document.getElementById('spdFast').textContent = T('spdFast');
+  document.getElementById('testVoiceBtn').textContent = T('testVoiceBtn');
+  document.getElementById('langJaBtn').classList.toggle('active', currentLang === 'ja');
+  document.getElementById('langTlBtn').classList.toggle('active', currentLang === 'tl');
+}
+
+document.getElementById('langJaBtn').addEventListener('click', () => setLang('ja'));
+document.getElementById('langTlBtn').addEventListener('click', () => setLang('tl'));
+function setLang(lang){
+  currentLang = lang;
+  localStorage.setItem('eng120_lang', lang);
+  applyStaticStrings();
+  // re-render whichever screen is active
+  const active = document.querySelector('.screen.active');
+  if(active && active.id === 'screen-home') renderHome();
+  if(active && active.id === 'screen-lesson'){ renderProgressDots(); showStepQuestion(); }
+  if(active && active.id === 'screen-complete') refreshCompleteTexts();
+}
+
+/* ==================== STORAGE ==================== */
+const LS_KEY = "eng120_progress_v1";
+function loadProgress(){
+  try{ return JSON.parse(localStorage.getItem(LS_KEY)) || {mastered:{}, weak:{}}; }
+  catch(e){ return {mastered:{}, weak:{}}; }
+}
+function saveProgress(p){ localStorage.setItem(LS_KEY, JSON.stringify(p)); }
+let progress = loadProgress();
+
+/* ==================== AUDIO (TTS + 437Hz brand tone) ==================== */
+let voices = [];
+let voicePrefs = JSON.parse(localStorage.getItem('eng120_voice_prefs') || '{}');
+if(voicePrefs.speed === undefined) voicePrefs.speed = 0.95;
+
+function refreshVoices(){
+  voices = window.speechSynthesis ? window.speechSynthesis.getVoices().filter(v => v.lang && v.lang.startsWith('en')) : [];
+  populateVoiceSelect();
+}
+if('speechSynthesis' in window){
+  refreshVoices();
+  window.speechSynthesis.onvoiceschanged = refreshVoices;
+}
+function populateVoiceSelect(){
+  const sel = document.getElementById('voiceSelect');
+  if(!sel) return;
+  sel.innerHTML = '';
+  if(voices.length === 0){
+    const opt = document.createElement('option');
+    opt.textContent = '(default)';
+    sel.appendChild(opt);
+    return;
+  }
+  voices.forEach((v, i) => {
+    const opt = document.createElement('option');
+    opt.value = i;
+    opt.textContent = `${v.name} (${v.lang})`;
+    sel.appendChild(opt);
+  });
+  if(voicePrefs.voiceName){
+    const idx = voices.findIndex(v => v.name === voicePrefs.voiceName);
+    if(idx >= 0) sel.value = idx;
+  }
+}
+function getSelectedVoice(){
+  if(voicePrefs.voiceName){
+    const found = voices.find(v => v.name === voicePrefs.voiceName);
+    if(found) return found;
+  }
+  return voices.find(v => v.lang && /US|GB/.test(v.name)) || voices[0];
+}
+function speak(text, onEnd){
+  if(!('speechSynthesis' in window)){ if(onEnd) onEnd(); return; }
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  const v = getSelectedVoice();
+  if(v) u.voice = v;
+  u.lang = 'en-US';
+  u.rate = voicePrefs.speed || 0.95;
+  if(onEnd) u.onend = onEnd;
+  window.speechSynthesis.speak(u);
+}
+function playBrandTone(){
+  try{
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.frequency.value = 437;
+    osc.type = 'sine';
+    gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.12, ctx.currentTime + 0.05);
+    gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.9);
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(); osc.stop(ctx.currentTime + 0.9);
+  }catch(e){}
+}
+
+/* ---- Settings modal wiring ---- */
+const settingsOverlay = document.getElementById('settingsOverlay');
+document.getElementById('settingsBtn').addEventListener('click', () => {
+  settingsOverlay.classList.add('open');
+  document.getElementById('speedRange').value = voicePrefs.speed;
+  document.getElementById('speedVal').textContent = voicePrefs.speed.toFixed(2) + 'x';
+  updateSpeedPresetHighlight();
+});
+document.getElementById('closeSettings').addEventListener('click', () => settingsOverlay.classList.remove('open'));
+settingsOverlay.addEventListener('click', (e) => { if(e.target === settingsOverlay) settingsOverlay.classList.remove('open'); });
+
+const speedRange = document.getElementById('speedRange');
+speedRange.addEventListener('input', () => {
+  voicePrefs.speed = parseFloat(speedRange.value);
+  document.getElementById('speedVal').textContent = voicePrefs.speed.toFixed(2) + 'x';
+  localStorage.setItem('eng120_voice_prefs', JSON.stringify(voicePrefs));
+  updateSpeedPresetHighlight();
+});
+function updateSpeedPresetHighlight(){
+  document.querySelectorAll('.speed-presets button').forEach(b => {
+    b.classList.toggle('active', Math.abs(parseFloat(b.dataset.speed) - voicePrefs.speed) < 0.02);
+  });
+}
+document.querySelectorAll('.speed-presets button').forEach(b => {
+  b.addEventListener('click', () => {
+    voicePrefs.speed = parseFloat(b.dataset.speed);
+    speedRange.value = voicePrefs.speed;
+    document.getElementById('speedVal').textContent = voicePrefs.speed.toFixed(2) + 'x';
+    localStorage.setItem('eng120_voice_prefs', JSON.stringify(voicePrefs));
+    updateSpeedPresetHighlight();
+  });
+});
+document.getElementById('voiceSelect').addEventListener('change', (e) => {
+  const idx = parseInt(e.target.value);
+  if(voices[idx]){
+    voicePrefs.voiceName = voices[idx].name;
+    localStorage.setItem('eng120_voice_prefs', JSON.stringify(voicePrefs));
+  }
+});
+document.getElementById('testVoiceBtn').addEventListener('click', () => {
+  speak("This is a test of the voice and speed settings.");
+});
+
+/* ==================== NAV ==================== */
+const screens = {
+  home: document.getElementById('screen-home'),
+  lesson: document.getElementById('screen-lesson'),
+  complete: document.getElementById('screen-complete'),
+};
+const headerBackBtn = document.getElementById('headerBackBtn');
+function showScreen(name){
+  Object.values(screens).forEach(s => s.classList.remove('active'));
+  screens[name].classList.add('active');
+  headerBackBtn.style.display = (name === 'home') ? 'none' : 'block';
+  window.scrollTo(0,0);
+}
+headerBackBtn.addEventListener('click', () => { if(confirm(T('backConfirm'))) renderHome(); });
+
+/* ==================== HOME RENDER ==================== */
+function unitStats(unitN){
+  const qs = QUESTIONS.filter(q => q.unit === unitN);
+  const masteredCount = qs.filter(q => progress.mastered[q.id]).length;
+  return { total: qs.length, mastered: masteredCount };
+}
+function totalWeakCount(){ return Object.keys(progress.weak).length; }
+
+function renderHome(){
+  const list = document.getElementById('unitList');
+  list.innerHTML = '';
+  UNIT_META.forEach(u => {
+    const stats = unitStats(u.n);
+    const pct = Math.round((stats.mastered/stats.total)*100);
+    const row = document.createElement('div');
+    row.className = 'unit-row';
+    row.innerHTML = `
+      <div class="unit-seal ${pct===100?'mastered':''}">${pct===100?'✓':String(u.n).padStart(2,'0')}</div>
+      <div class="unit-body">
+        <div class="unit-theme">Unit ${u.n} — ${u.theme[currentLang]}</div>
+        <div class="unit-desc">${u.desc[currentLang]}</div>
+        <div class="unit-track"><div class="unit-fill" style="width:${pct}%"></div></div>
+      </div>
+      <div class="unit-count">${stats.mastered}/${stats.total}</div>
+    `;
+    row.addEventListener('click', () => startUnit(u.n));
+    list.appendChild(row);
+  });
+
+  const weakCta = document.getElementById('weakCta');
+  const wc = totalWeakCount();
+  document.getElementById('weakCount').textContent = wc;
+  weakCta.style.display = wc > 0 ? 'flex' : 'none';
+  weakCta.onclick = () => startWeakReview();
+
+  applyStaticStrings();
+  showScreen('home');
+}
+
+/* ==================== LESSON STATE ==================== */
+let session = { queue: [], idx: 0, correctCount: 0, wrongIds: [], unitLabel: '', isWeakMode:false, startTime:0 };
+
+function startUnit(unitN){
+  const qs = QUESTIONS.filter(q => q.unit === unitN);
+  const meta = UNIT_META.find(u => u.n === unitN);
+  session = { queue: qs, idx:0, correctCount:0, wrongIds:[], unitLabel:`Unit ${unitN} — ${meta.theme[currentLang]}`, isWeakMode:false, startTime:Date.now() };
+  runLesson();
+}
+function startWeakReview(){
+  const ids = Object.keys(progress.weak);
+  const qs = QUESTIONS.filter(q => ids.includes(q.id));
+  if(qs.length === 0) return;
+  session = { queue: qs, idx:0, correctCount:0, wrongIds:[], unitLabel:T('weakModeLabel'), isWeakMode:true, startTime:Date.now() };
+  runLesson();
+}
+
+function runLesson(){
+  document.getElementById('lessonUnitTag').textContent = session.unitLabel;
+  renderProgressDots();
+  showStepQuestion();
+  showScreen('lesson');
+}
+
+function renderProgressDots(){
+  const wrap = document.getElementById('progressDots');
+  wrap.innerHTML = '';
+  session.queue.forEach((q, i) => {
+    const d = document.createElement('div');
+    d.className = 'dot';
+    if(i < session.idx) d.classList.add(session.wrongIds.includes(q.id) ? 'wrong' : 'done');
+    if(i === session.idx) d.classList.add('now');
+    wrap.appendChild(d);
+  });
+}
+
+/* ==================== QUESTION FLOW ==================== */
+let chunkState = { pool: [], placed: [], correctSeq: [] };
+let step2Answered = false;
+
+function currentQ(){ return session.queue[session.idx]; }
+
+function showStepQuestion(){
+  const panes = ['step1','step2','step3','step4'];
+  panes.forEach(id => document.getElementById(id).style.display = 'none');
+  document.getElementById('step1').style.display = 'block';
+  applyStaticStrings();
+  setupStep1();
+}
+
+/* --- STEP 1: listening --- */
+let listenCount = 0;
+function setupStep1(){
+  const q = currentQ();
+  listenCount = 0;
+  document.getElementById('listenCount').textContent = '';
+  document.getElementById('toStep2Btn').disabled = true;
+  const playBtn = document.getElementById('playBtn');
+  playBtn.onclick = () => {
+    playBtn.classList.add('playing');
+    speak(q.en, () => {
+      playBtn.classList.remove('playing');
+      listenCount++;
+      document.getElementById('listenCount').textContent = T('listenCount', listenCount);
+      document.getElementById('toStep2Btn').disabled = false;
+    });
+  };
+  document.getElementById('toStep2Btn').onclick = () => {
+    document.getElementById('step1').style.display = 'none';
+    document.getElementById('step2').style.display = 'block';
+    setupStep2();
+  };
+}
+
+/* --- STEP 2: 3-choice meaning --- */
+function setupStep2(){
+  const q = currentQ();
+  step2Answered = false;
+  const list = document.getElementById('choiceList');
+  list.innerHTML = '';
+  const options = qField(q, 'options');
+  options.forEach((opt, i) => {
+    const el = document.createElement('div');
+    el.className = 'choice';
+    el.textContent = opt;
+    el.addEventListener('click', () => {
+      if(step2Answered) return;
+      step2Answered = true;
+      const cards = list.querySelectorAll('.choice');
+      cards.forEach(c => c.classList.add('disabled'));
+      if(i === q.correct){
+        el.classList.add('correct');
+      } else {
+        el.classList.add('wrong');
+        cards[q.correct].classList.add('correct');
+        markWrong(q);
+      }
+      setTimeout(() => {
+        document.getElementById('step2').style.display = 'none';
+        document.getElementById('step3').style.display = 'block';
+        setupStep3();
+      }, 700);
+    });
+    list.appendChild(el);
+  });
+}
+
+/* --- STEP 3: chunk reorder (movable type) --- */
+function setupStep3(){
+  const q = currentQ();
+  chunkState.correctSeq = q.chunks.slice();
+  chunkState.placed = [];
+  chunkState.pool = q.chunks.map((c,i) => ({text:c, key:i, used:false}));
+  shuffleUntilDifferent(chunkState.pool);
+  renderAssembly();
+}
+function shuffleUntilDifferent(arr){
+  if(arr.length <= 1) return;
+  const original = arr.map(a=>a.text).join('|');
+  let tries = 0;
+  do{
+    for(let i = arr.length-1; i>0; i--){
+      const j = Math.floor(Math.random()*(i+1));
+      [arr[i],arr[j]] = [arr[j],arr[i]];
+    }
+    tries++;
+  } while(arr.map(a=>a.text).join('|') === original && tries < 8);
+}
+function renderAssembly(){
+  const line = document.getElementById('assemblyLine');
+  const pool = document.getElementById('typePool');
+  line.innerHTML = '';
+  pool.innerHTML = '';
+
+  if(chunkState.placed.length === 0){
+    line.classList.remove('filled');
+    line.innerHTML = `<span class="assembly-placeholder">${T('assemblyPlaceholder')}</span>`;
+  } else {
+    line.classList.add('filled');
+    chunkState.placed.forEach(p => {
+      const b = document.createElement('span');
+      b.className = 'type-block used-slot';
+      b.textContent = p.text;
+      b.addEventListener('click', () => {
+        if(chunkState.placed[chunkState.placed.length-1].key === p.key){
+          chunkState.placed.pop();
+          const orig = chunkState.pool.find(x => x.key === p.key);
+          orig.used = false;
+          renderAssembly();
+        }
+      });
+      line.appendChild(b);
+    });
+  }
+
+  chunkState.pool.forEach(p => {
+    const b = document.createElement('span');
+    b.className = 'type-block' + (p.used ? ' placed' : '');
+    b.textContent = p.text;
+    if(!p.used){
+      b.addEventListener('click', () => {
+        p.used = true;
+        chunkState.placed.push(p);
+        renderAssembly();
+        if(chunkState.placed.length === chunkState.pool.length){
+          evaluateAssembly();
+        }
+      });
+    }
+    pool.appendChild(b);
+  });
+}
+document.getElementById('resetChunksBtn').addEventListener('click', () => {
+  chunkState.pool.forEach(p => p.used = false);
+  chunkState.placed = [];
+  renderAssembly();
+});
+function evaluateAssembly(){
+  const q = currentQ();
+  const built = chunkState.placed.map(p => p.text).join('|');
+  const correct = chunkState.correctSeq.join('|');
+  const ok = built === correct;
+  const line = document.getElementById('assemblyLine');
+  line.style.borderColor = ok ? 'var(--good)' : 'var(--bad)';
+  if(!ok) markWrong(q);
+  setTimeout(() => {
+    line.style.borderColor = '';
+    document.getElementById('step3').style.display = 'none';
+    document.getElementById('step4').style.display = 'block';
+    setupStep4();
+  }, 650);
+}
+
+/* --- STEP 4: reveal + shadow reading --- */
+function setupStep4(){
+  const q = currentQ();
+  document.getElementById('revealEn').textContent = q.en;
+  document.getElementById('revealJa').textContent = qField(q, 'ja');
+  document.getElementById('revealTip').innerHTML = `<b>${T('tipPrefix')}</b>${qField(q, 'tip') || ''}`;
+  document.getElementById('replayBtn').onclick = () => speak(q.en);
+  document.getElementById('nextQBtn').onclick = () => {
+    document.getElementById('step4').style.display = 'none';
+    advanceQuestion(q);
+  };
+}
+
+function markWrong(q){
+  if(!session.wrongIds.includes(q.id)) session.wrongIds.push(q.id);
+  progress.weak[q.id] = true;
+  saveProgress(progress);
+}
+
+function advanceQuestion(q){
+  if(!session.wrongIds.includes(q.id)){
+    session.correctCount++;
+    progress.mastered[q.id] = true;
+    delete progress.weak[q.id];
+    saveProgress(progress);
+  }
+  session.idx++;
+  if(session.idx >= session.queue.length){
+    finishSession();
+  } else {
+    renderProgressDots();
+    showStepQuestion();
+  }
+}
+
+/* ==================== COMPLETE SCREEN ==================== */
+let lastCompleteStats = null;
+function finishSession(){
+  renderProgressDots();
+  playBrandTone();
+  const total = session.queue.length;
+  const correct = session.correctCount;
+  const pct = Math.round((correct/total)*100);
+  const seconds = Math.round((Date.now() - session.startTime)/1000);
+  const mm = Math.floor(seconds/60), ss = seconds%60;
+  lastCompleteStats = { total, correct, pct, mm, ss };
+
+  refreshCompleteTexts();
+
+  const retryBtn = document.getElementById('retryWrongBtn');
+  if(session.wrongIds.length > 0){
+    retryBtn.style.display = 'block';
+    retryBtn.onclick = () => {
+      const qs = QUESTIONS.filter(q => session.wrongIds.includes(q.id));
+      session = { queue: qs, idx:0, correctCount:0, wrongIds:[], unitLabel: session.unitLabel + T('weakModeSuffix'), isWeakMode:true, startTime:Date.now() };
+      runLesson();
+    };
+  } else {
+    retryBtn.style.display = 'none';
+  }
+  document.getElementById('toHomeBtn').onclick = renderHome;
+  showScreen('complete');
+}
+function refreshCompleteTexts(){
+  if(!lastCompleteStats) return;
+  const {total, correct, pct, mm, ss} = lastCompleteStats;
+  document.getElementById('completeSealText').textContent = pct === 100 ? T('complete100') : T('completeDefault');
+  document.getElementById('completeUnitName').textContent = session.unitLabel;
+  document.getElementById('completeScore').textContent = `${correct} / ${total}`;
+  document.getElementById('completeMeta').textContent = T('completeMeta', pct, mm, ss);
+  document.getElementById('retryWrongBtn').textContent = T('retryWrongBtn');
+  document.getElementById('toHomeBtn').textContent = T('toHomeBtn');
+}
+
+/* ==================== INIT ==================== */
+applyStaticStrings();
+renderHome();
+</script>
+</body>
+</html>
